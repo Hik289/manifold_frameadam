@@ -1415,7 +1415,7 @@
   }
  },
  "scatteradam": {
-  "label": "\\ours{} on $\\M$ (ours)",
+  "label": "\\our{} on $\\M$ (ours)",
   "cifar": {
    "acc": 0.4088,
    "many": 0.686,

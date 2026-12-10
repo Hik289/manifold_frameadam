@@ -15,7 +15,7 @@ for f in glob.glob('results/raw/teacher_tail/*.json'):
     TAIL[k] = max(TAIL.get(k, -1), v)
 LT = {'scatteradam': 'r100_untf_scatteradam_3e-3', 'radam': 'r100_untf_radam_3e-3', 'rsgd': 'r100_untf_rsgd_0.1',
       'penalty': 'r100_untf_penalty_3e-3', 'projadam': 'r100_untf_projadam'}
-ROWS = [('scatteradam', r'\ours{} (ours)'), ('radam', 'Riemannian Adam'), ('rsgd', 'Riemannian SGD'),
+ROWS = [('scatteradam', r'\our{} (ours)'), ('radam', 'Riemannian Adam'), ('rsgd', 'Riemannian SGD'),
         ('penalty', r'Adam with a penalty'), ('projadam', 'Projected Adam')]
 val = {}
 for m, _ in ROWS:
@@ -27,7 +27,7 @@ for m, _ in ROWS:
                   g20=g['test20'], gfin=g['test'], lta=100 * lt['acc'], ltf=100 * lt['few'],
                   feas=max(p['feas'], g['tight'], max(lt.get('feas', [0]))))
 COLS = [('e20', 1, '%.1f'), ('t90', -1, '%d'), ('fin', 1, '%.1f'), ('d03', 1, '%.1f'), ('d10', 1, '%.1f'),
-        ('g20', 1, '%.1f'), ('gfin', 1, '%.1f'), ('lta', 1, '%.2f'), ('ltf', 1, '%.2f')]
+        ('g20', 1, '%.1f'), ('gfin', 1, '%.1f'), ('lta', 1, '%.1f'), ('ltf', 1, '%.1f')]
 
 
 def shown(m, k, fmt):
@@ -72,28 +72,23 @@ gains = ' & '.join(gain(k, f) for k, _, f in COLS)
 tex = r"""\begin{table*}[t]
 \centering
 \colortables
-\caption{\textbf{Five optimizers for weights on $\M$.} Planted head ($K=48$ classes in $d=16$,
-imbalance ratio $\rho=1000$, step size $10^{-2}$ for all): test accuracy on the twelve rarest classes after 20 epochs
-and at the end of 2000 epochs (final), and epochs until it reaches 90\% of the best final value. Rare classes drift: the same task while the
-inputs of the twelve rarest classes rotate by $\omega$ radians per epoch; rare-class accuracy over the last 100 of 2000
-epochs at the best step size. Word embeddings (GloVe on text8): mean Spearman correlation ($\times100$) on six word-similarity test sets after
-20 and 2000 epochs. CIFAR-100-LT (ratio 100): test accuracy on all and on the few-shot classes. Feasible: the final
-weights satisfy \eqref{eq:untf} to $10^{-5}$. The last row compares \ours{} with Riemannian Adam, which differs only
-in its scalar second moment: the ratio of epochs, or the relative change; green marks a gain above 3\%, grey a
-difference within 3\%.}
+\caption{\textbf{Five optimizers on $\M$.} Planted head ($d=16$, $K=48$, $\rho=1000$): rare-class test accuracy (\%)
+at epochs 20 and 2000, and epochs until it reaches 90\% of the best. Drifting rare classes: rare-class accuracy (\%) when
+their inputs rotate by $\omega$ radians per epoch. Word embeddings: mean Spearman correlation ($\times100$) at epochs 20 and
+2000. CIFAR-100-LT: test accuracy (\%) on all and few-shot classes. Last row: gain over Riemannian Adam (green: above 3\%).}
 \label{tab:main}
 \vspace{-0.6em}
 \small
 \setlength{\tabcolsep}{3.3pt}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm}*{10}{>{\centering\arraybackslash}X}}
 \toprule
-\rowcolor{headbg} & \multicolumn{3}{c}{Planted head} & \multicolumn{2}{c}{Rare classes drift, $\omega$} & \multicolumn{2}{c}{Word embeddings} & \multicolumn{2}{c}{CIFAR-100-LT} & \\
+\rowcolor{headbg} & \multicolumn{3}{c}{Planted head} & \multicolumn{2}{c}{Drifting rare classes} & \multicolumn{2}{c}{Word embeddings} & \multicolumn{2}{c}{CIFAR-100-LT} & \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
-\rowcolor{headbg} Optimizer on $\M$ & ep.\,20\,$\uparrow$ & to 90\%\,$\downarrow$ & final\,$\uparrow$ & 0.03\,$\uparrow$ & 0.1\,$\uparrow$ & ep.\,20\,$\uparrow$ & final\,$\uparrow$ & all\,$\uparrow$ & few\,$\uparrow$ & Feasible \\
+\rowcolor{headbg} Optimizer on $\M$ & ep.\,20 & to 90\%\,$\downarrow$ & ep.\,2000 & $\omega{=}0.03$ & $\omega{=}0.1$ & ep.\,20 & ep.\,2000 & all & few & on $\M$ \\
 \midrule
 """ + '\n'.join(lines) + r"""
 \midrule
-\rowcolor{oursbg} \textit{vs.\ Riemannian Adam} & """ + gains + r""" & \\
+\rowcolor{oursbg} \textit{gain over R-Adam} & """ + gains + r""" & \\
 \bottomrule
 \end{tabularx}
 \vspace{-0.9em}

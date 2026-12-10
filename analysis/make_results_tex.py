@@ -40,7 +40,7 @@ HEADS = [
     ('rsgd', 'Riemannian SGD on $\\M$', 'r100_untf_rsgd_0.1', 'untf_rsgd'),
     ('radam', 'Riemannian Adam on $\\M$', 'r100_untf_radam_3e-3', 'untf_radam'),
     ('projadam', 'Projected Adam on $\\M$', 'r100_untf_projadam', 'untf_projadam'),
-    ('scatteradam', '\\ours{} on $\\M$ (ours)', 'r100_untf_scatteradam_3e-3', 'untf_scatteradam'),
+    ('scatteradam', '\\our{} on $\\M$ (ours)', 'r100_untf_scatteradam_3e-3', 'untf_scatteradam'),
 ]
 MAIN = ['linear', 'cosine', 'parseval', 'fixed', 'designed', 'projadam', 'scatteradam']
 MLP = [('fmnist_exp100', 'F-MNIST, exp.', 'rare'), ('mnist_exp100', 'MNIST, exp.', 'rare'),
@@ -77,12 +77,14 @@ def cells_for(key, cols):
     return out
 
 
-def table(rows, cols, header1, header2, caption, label, env='table*', width=r'\textwidth', first='4.3cm', place='t'):
+def table(rows, cols, header1, header2, caption, label, env='table*', width=r'\textwidth', first='4.3cm', place='t',
+          fmt='%.1f', size=r'\small', sep=None, names=None):
     vals = {k: cells_for(k, cols) for k in rows}
     ncol = sum(4 if k == 'cifar4' else 2 for k, _ in cols)
+    vals = {k: [None if v is None else float(fmt % v) for v in vv] for k, vv in vals.items()}
     best = [max([vals[k][j] for k in rows if vals[k][j] is not None], default=None) for j in range(ncol)]
     out = [r'\begin{%s}[%s]' % (env, place), r'\centering', r'\colortables', r'\caption{%s}' % caption, r'\label{%s}' % label,
-           r'\vspace{-0.6em}', r'\small',
+           r'\vspace{-0.6em}', size] + ([r'\setlength{\tabcolsep}{%s}' % sep] if sep else []) + [
            r'\begin{tabularx}{%s}{>{\raggedright\arraybackslash}p{%s}*{%d}{>{\centering\arraybackslash}X}}' % (width, first, ncol),
            r'\toprule', r'\rowcolor{headbg} ' + header1 + r' \\', r'\rowcolor{headbg} ' + header2 + r' \\', r'\midrule']
     for k in rows:
@@ -91,31 +93,33 @@ def table(rows, cols, header1, header2, caption, label, env='table*', width=r'\t
             if v is None:
                 cc.append(r'\textit{pending}')
             elif best[j] is not None and abs(v - best[j]) < 1e-9:
-                cc.append(r'\textbf{%.2f}' % v)
+                cc.append(r'\textbf{%s}' % (fmt % v))
             else:
-                cc.append('%.2f' % v)
+                cc.append(fmt % v)
         pre = r'\rowcolor{oursbg} ' if k == 'scatteradam' else ''
-        out.append(pre + data[k]['label'] + ' & ' + ' & '.join(cc) + r' \\')
+        out.append(pre + (names or {}).get(k, data[k]['label']) + ' & ' + ' & '.join(cc) + r' \\')
     out += [r'\bottomrule', r'\end{tabularx}', r'\vspace{-0.8em}', r'\end{%s}' % env]
     return '\n'.join(out) + '\n'
 
 
 main_cols = [('cifar4', None)] + [('mlp', s) for s, _, _ in MAIN_MLP]
-h1 = ' & \\multicolumn{4}{c}{CIFAR-100-LT, $d=64$} & \\multicolumn{2}{c}{F-MNIST, exp., $d=4$}'
-h2 = 'Head and optimizer & many & medium & few & all & all & rare'
-cap = (r'\textbf{Long-tailed classification after 2000 epochs.} Test accuracy (\%) of each head. CIFAR-100-LT '
-       r'(imbalance ratio 100, ResNet-32): many-shot ($>100$ training images), medium-shot and few-shot ($<20$) classes '
-       r'and all classes. Fashion-MNIST (exponential profile with ratio 100, $d=4$ features): all classes and the five '
-       r'rarest. Bold marks the best value in each column.')
-open('out/lt_table.tex', 'w').write(table(MAIN, main_cols, h1, h2, cap, 'tab:lt'))
+h1 = ' & \\multicolumn{4}{c}{CIFAR-100-LT} & \\multicolumn{2}{c}{F-MNIST}'
+h2 = 'Head & many & med. & few & all & all & rare'
+SHORT = {'linear': 'Linear', 'cosine': 'Cosine (unit norms)', 'parseval': 'Tight (no unit norms)',
+         'fixed': 'Fixed random frame', 'designed': 'Fixed designed frame', 'projadam': 'On $\\M$: proj.\\ Adam',
+         'scatteradam': 'On $\\M$: \\our{} (ours)'}
+cap = (r'\textbf{Long-tailed classification.} Test accuracy (\%) after 2000 epochs. CIFAR-100-LT ($d=64$): many-shot '
+       r'($>100$ images), medium-shot, few-shot ($<20$) and all classes. Fashion-MNIST ($d=4$): all and the five rarest classes.')
+open('out/lt_table.tex', 'w').write(table(MAIN, main_cols, h1, h2, cap, 'tab:lt', env='table',
+                                                        width=r'\columnwidth', first='3.6cm', size=r'\footnotesize',
+                                                        sep='1.3pt', names=SHORT))
 
 full_cols = [('mlp', s) for s, _, _ in MLP]
 h1f = ' & ' + ' & '.join('\\multicolumn{2}{c}{%s}' % n for _, n, _ in MLP)
 h2f = 'Head and optimizer & ' + ' & '.join('all & %s' % r for _, _, r in MLP)
-capf = (r'\textbf{Low-dimensional heads on long-tailed Fashion-MNIST and MNIST} ($d=4$ features, 2000 epochs). '
-        r'Test accuracy (\%) on all classes and on the rare classes: the five rarest classes of the exponential '
-        r'profile (ratio 100) and the five minority classes of the step profile (ratio 200). For every head the '
-        r'step size is the one with the best validation accuracy. Bold marks the best value in each column.')
+capf = (r'\textbf{Low-dimensional heads on long-tailed Fashion-MNIST and MNIST} ($d=4$, 2000 epochs). Test accuracy '
+        r'(\%) on all classes and on the five rare classes of the exponential (ratio 100) and step (ratio 200) profiles. '
+        r'Bold: best in each column.')
 # the paragraph above the table is kept in sync with the table by hand (numbers checked by claims_check.py)
 LT_PAR = ''
 open('out/appRes_lt.tex', 'w').write(

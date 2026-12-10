@@ -9,7 +9,7 @@ for line in open('results/best_known_packings.txt'):
     m = re.match(r'^(\d+) 1 (\d+)\s+([0-9.]+)', line)
     if m and (int(m.group(1)), int(m.group(2))) not in best_known:
         best_known[(int(m.group(1)), int(m.group(2)))] = math.sqrt(1 - float(m.group(3)))
-METH = [('scatteradam_naive', r'\ours{} (ours)'), ('rsgd', 'Riemannian SGD'), ('radam', 'Riemannian Adam'),
+METH = [('scatteradam_naive', r'\our{} (ours)'), ('rsgd', 'Riemannian SGD'), ('radam', 'Riemannian Adam'),
         ('penalty', 'Penalty'), ('projadam', 'Projected Adam'), ('altadam', 'Adam, one round'),
         ('apm', r'Alternating proj.'), ('oblique', 'Unit norms, then $\\Tyl$')]
 TOL = 1e-3  # relative tolerance for "reaches the best"
@@ -43,12 +43,13 @@ for r in rows:
     best = min(r[m]['coh'] for m in H if r.get(m))
     cells = []
     for m in H:
-        v = r[m]['coh']
-        c = '%.4f' % v
-        if v <= best * (1 + TOL):
+        ex = 100 * (r[m]['coh'] - best) / best
+        c = '%.1f' % ex if ex >= 0.05 else '0.0'
+        if r[m]['coh'] <= best * (1 + TOL):
             c = r'\textbf{' + c + '}'
         cells.append(c)
     bk = best_known.get((r['d'], r['N']))
-    lines.append(r'%d & %d & %.4f & %s & %s \\' % (r['d'], r['N'], r['welch'], '%.4f' % bk if bk else '--', ' & '.join(cells)))
+    lines.append(r'%d & %d & %.3f & %s & %.3f & %s \\' % (r['d'], r['N'], r['welch'], '%.3f' % bk if bk else '--', best,
+                                                       ' & '.join(cells)))
 open('out/design_rows.tex', 'w').write('\n'.join(lines) + '\n')
 print(json.dumps(stats, indent=0))

@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 os.chdir(HERE)
 MAIN = ['scatteradam', 'radam', 'rsgd', 'penalty', 'projadam']
-NAME = {'scatteradam': r'\ours{}', 'radam': 'Riemannian Adam', 'rsgd': 'Riemannian SGD', 'penalty': 'Adam with a penalty',
+NAME = {'scatteradam': r'\our{}', 'radam': 'Riemannian Adam', 'rsgd': 'Riemannian SGD', 'penalty': 'Adam with a penalty',
         'projadam': 'Projected Adam'}
 
 
@@ -44,9 +44,9 @@ for r in rows:
         L.append(r'\rowcolor{groupbg}\multicolumn{13}{l}{\textit{%s frames}}\\' % fam)
         prev = fam
     eps = r['kind'].split()[-1] if r['kind'].startswith('near') else ''
-    tr = '---' if not (r['tyler_rate'] == r['tyler_rate']) else '%.4f' % r['tyler_rate']
+    tr = '---' if not (r['tyler_rate'] == r['tyler_rate']) else '%.3f' % r['tyler_rate']
     fi = r'$>5000$' if r['fixed_iters'] >= 5000 else '%d' % r['fixed_iters']
-    L.append('%s & %d & %d & %.3f & %.4f & %.6f & %.6f & %.4f & %s & %d & %s & %d & %.3f \\\\' % (
+    L.append('%s & %d & %d & %.2f & %.3f & %.3f & %.3f & %.3f & %s & %d & %s & %d & %.2f \\\\' % (
         eps, r['d'], r['N'], r['alpha'], r['gamma'], r['pred_rate'], r['cos2_friedrichs'], r['alt_rate'], tr,
         r['newton_iters'], fi, r['cg_iters'], r['coh']))
 dev = max(abs(r['cos2_friedrichs'] - r['pred_rate']) for r in rows)
@@ -54,15 +54,10 @@ print('checks: max |cos2 - (1-gamma/alpha)| = %.2e' % dev,
       ' alternating-projection rate within %.1f%%' % (100 * max(abs(r['alt_rate'] - r['pred_rate']) / r['pred_rate'] for r in rows)))
 write('gen_checks.tex', [
     r'\begin{table}[!htbp]', r'\centering', r'\colortables',
-    r'\caption{\textbf{Numerical checks of the geometry on 32 frames} (double precision). For each frame: the frame gap '
-    r'$\gamma(F)$; the predicted rate $1-\gamma(F)/\alpha$ of \Cref{thm:main-angle}; the squared cosine of the Friedrichs '
-    r'angle between the tangent spaces of the two constraint sets, computed from singular values without the frame '
-    r'Laplacian; the measured contraction rates of alternating projections and of the fixed-point iteration for the radial '
-    r'isotropic position (---: too few iterations in the linear regime to fit a rate); the number of Newton steps of the '
-    r'retraction and of fixed-point steps to reach $\fnorm{\alpha(F_kF_k^\top)^{-1}-I_d}<10^{-12}$ from a perturbation of '
-    r'size $10^{-1}$; the conjugate-gradient iterations of one tangent projection to relative residual $10^{-10}$; and the '
-    r'coherence $\mu(F)$. Nearly singular frames are orthodecomposable frames perturbed by $\varepsilon$ and retracted. '
-    r'The predicted and computed angles agree to within $%.0e$ on every frame.}' % (math.ceil(dev * 1e8) * 1e-8),
+    r'\caption{\textbf{Numerical checks of the geometry on 32 frames.} Rates: predicted $1-\gamma/\alpha$, measured '
+    r'$\cos^2\theta_F$, and contraction of alternating projections and of the fixed-point iteration (---: too few steps). '
+    r'Iterations: Newton and fixed-point steps of the retraction to residual $10^{-12}$, and conjugate-gradient iterations '
+    r'of one projection. $\varepsilon$: size of the perturbation of an orthodecomposable frame.}',
     r'\label{tab:checks}', r'\footnotesize', r'\setlength{\tabcolsep}{3.4pt}',
     r'\begin{tabular}{ccccccccccccc}', r'\toprule',
     r'\rowcolor{headbg} & & & & & \multicolumn{4}{c}{rates} & \multicolumn{3}{c}{iterations} & \\',
@@ -101,6 +96,13 @@ def attempted(jobfiles):
 
 
 def grid_table(R, rates, grid_adam, grid_sgd, label, caption, head='step size', rate_fmt='%g', tried=()):
+    # keep only the step sizes at which at least one run completed
+    def has(j):
+        return any(abs(lr / (grid_sgd if m == 'rsgd' else grid_adam)[j] - 1) < 1e-6
+                   for (w, m), g in R.items() for lr in g)
+    keep = [j for j in range(len(grid_adam)) if has(j)]
+    grid_adam = [grid_adam[j] for j in keep]
+    grid_sgd = [grid_sgd[j] for j in keep]
     ncol = 2 + len(grid_adam) + 1
     hdr = ' & '.join(sci(x) for x in grid_adam)
     L = [r'\begin{table}[!htbp]', r'\centering', r'\colortables', caption, r'\label{%s}' % label, r'\small',
@@ -119,8 +121,7 @@ def grid_table(R, rates, grid_adam, grid_sgd, label, caption, head='step size', 
             cells = []
             for x in grid:
                 hit = [v for lr, v in g.items() if abs(lr / x - 1) < 1e-6]
-                failed = any(w == ww and m == mm and abs(lr / x - 1) < 1e-6 for ww, mm, lr in tried)
-                cells.append('%.1f' % hit[0][0] if hit else (r'\textit{fail}' if failed else ''))
+                cells.append('%.1f' % hit[0][0] if hit else '')
             b = max(v[0] for v in g.values())
             bcell = (r'\textbf{%.1f}' if b >= bestw - 0.05 else '%.1f') % b
             nm = NAME[m] + (r'$^\dagger$' if m == 'rsgd' else '')
@@ -136,10 +137,9 @@ RD = drift_runs('results/raw/teacher_drift/*.json')
 rates = sorted(set(w for w, _ in RD))
 write('gen_drift.tex', grid_table(
     RD, rates, [3e-3, 1e-2, 3e-2], [1e-2, 3e-2, 1e-1], 'tab:drift-full',
-    r'\caption{\textbf{Drifting planted head, every rate and step size} ($d=16$, $K=48$, $\rho=1000$, 2000 epochs). The '
-    r'input space rotates by $\omega$ radians per epoch. Rare-class test accuracy (\%) averaged over the last 100 epochs. '
-    r'$^\dagger$Riemannian SGD uses the step sizes $10^{-2}$, $3\cdot10^{-2}$ and $10^{-1}$ in the three columns. Bold marks '
-    r'the best value of each rate.}', head='step size'))
+    r'\caption{\textbf{Drifting planted head, every rate and step size.} Rare-class test accuracy (\%) over the last 100 '
+    r'of 2000 epochs when the input space rotates by $\omega$ radians per epoch. Bold: best at each rate. '
+    r'$^\dagger$Riemannian SGD: step sizes $10^{-2}$, $3\cdot10^{-2}$ and $10^{-1}$.}', head='step size'))
 for w in rates:
     print('global drift', w, {m: round(max(v[0] for v in RD[(w, m)].values()), 1) for m in MAIN if (w, m) in RD})
 
@@ -150,12 +150,10 @@ GA = [1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1.0]
 GS = [x * 10 for x in GA]
 write('gen_tail.tex', grid_table(
     RT, trates, GA, GS, 'tab:tail-drift',
-    r'\caption{\textbf{Planted head whose rare classes drift} ($d=16$, $K=48$, $\rho=1000$, 2000 epochs). The inputs of '
-    r'the twelve rarest classes rotate by $\omega$ radians per epoch, the frequent classes stay fixed. Rare-class test '
-    r'accuracy (\%) averaged over the last 100 epochs, for every step size (empty: not run; \textit{fail}: the Newton '
-    r'iteration of the retraction broke down in the first epochs). Bold marks the best value of each rate. '
-    r'$^\dagger$Riemannian SGD uses step sizes ten times larger, from $10^{-2}$ to $10$.}', head='step size',
-    tried=attempted(['../experiments/jobs/drifting_rare_classes.txt', '../experiments/jobs/pilots/drifting_rare_classes_no_record.txt'])))
+    r'\caption{\textbf{Planted head whose rare classes drift.} Rare-class test accuracy (\%) over the last 100 of 2000 '
+    r'epochs when the inputs of the twelve rarest classes rotate by $\omega$ radians per epoch; empty: the retraction '
+    r'broke down (\Cref{app:limitations}). Bold: best at each rate. $^\dagger$Riemannian SGD: step sizes ten times larger.}', head='step size',
+    ))
 for w in trates:
     best = {m: max(RT[(w, m)].items(), key=lambda kv: kv[1][0]) for m in MAIN if (w, m) in RT}
     print('rare drift', w, {m: (round(v[1][0], 1), v[0]) for m, v in best.items()})
@@ -172,7 +170,7 @@ for f in glob.glob('results/raw/glove/*.json'):
     G[a['method']].append(D)
 GN = [('adam', 'Adam, free tables'), ('adagrad', 'AdaGrad, free tables (GloVe)'), ('oblique', 'Unit norms only'),
       ('parseval', 'Tightness only'), ('penalty', 'Adam with a penalty'), ('rsgd', 'Riemannian SGD on $\\M$'),
-      ('projadam', 'Projected Adam on $\\M$'), ('radam', 'Riemannian Adam on $\\M$'), ('scatteradam', '\\ours{} on $\\M$ (ours)')]
+      ('projadam', 'Projected Adam on $\\M$'), ('radam', 'Riemannian Adam on $\\M$'), ('scatteradam', '\\our{} on $\\M$ (ours)')]
 L = []
 sel = {}
 for m, lab in GN:
@@ -195,14 +193,12 @@ for m, lab, step, vals, nr, tight, feas in L:
     cells = [(r'\textbf{%.1f}' if abs(v - b) < 0.05 else '%.1f') % v for v, b in zip(vals, best)]
     if m == 'oblique':
         body.append(r'\midrule')
-    body.append('%s%s & %s & %s & %.2f & %s \\\\' % (ours_row(m), lab, step, ' & '.join(cells), nr, feas))
+    body.append('%s%s & %s & %s & %.1f & %s \\\\' % (ours_row(m), lab, step, ' & '.join(cells), nr, feas))
 write('gen_glove.tex', [
     r'\begin{table}[!htbp]', r'\centering', r'\colortables',
-    r'\caption{\textbf{Word embeddings on text8, every method} ($N=47{,}134$ words, $d=64$, 2000 epochs). Mean Spearman '
-    r'correlation ($\times100$) between cosine similarities and human scores on six word-similarity test sets after 20, '
-    r'100, 500 and 2000 epochs; the rare-word set RW alone; and the accuracy (\%) of the analogies. Step size chosen from '
-    r'two values by the final score on five separate development sets. Norm ratio: largest over smallest column norm of '
-    r'the word table. Feasible: both tables are unit-norm tight frames. Bold marks the best value in each column.}',
+    r'\caption{\textbf{Word embeddings on text8, every method} ($d=64$, 2000 epochs). Mean Spearman correlation '
+    r'($\times100$) on six word-similarity sets at four epochs and on the rare-word set RW, and analogy accuracy (\%). '
+    r'Norm ratio: largest over smallest column norm. Feasible: both tables lie in $\M$. Bold: best in each column.}',
     r'\label{tab:glove}', r'\small', r'\setlength{\tabcolsep}{4pt}',
     r'\begin{tabular}{lccccccccc}', r'\toprule',
     r'\rowcolor{headbg} & & \multicolumn{4}{c}{similarity, test sets} & & & & \\',
@@ -224,8 +220,8 @@ C = [('r100_linear', 'Linear head', '', 'SGD with the backbone'),
      ('r100_untf_rsgd_0.1', 'Riemannian SGD on $\\M$', '0.1', ''),
      ('r100_untf_projadam', 'Projected Adam on $\\M$', '1e-3', ''),
      ('r100_untf_radam_3e-3', 'Riemannian Adam on $\\M$', '3e-3', ''),
-     ('r100_untf_scatteradam', '\\ours{} on $\\M$ (first round)', '3e-4', ''),
-     ('r100_untf_scatteradam_3e-3', '\\ours{} on $\\M$ (ours)', '3e-3', '')]
+     ('r100_untf_scatteradam', '\\our{} on $\\M$ (first round)', '3e-4', ''),
+     ('r100_untf_scatteradam_3e-3', '\\our{} on $\\M$ (ours)', '3e-3', '')]
 res = {}
 for f, lab, lr, _ in C:
     D = json.load(open('results/raw/c100lt/%s.json' % f)); r = D['log'][-1]
@@ -235,26 +231,25 @@ best = {k: max(100 * res[f][k] for f, *_ in C) for k in ('many', 'med', 'few', '
 body = []
 for f, lab, lr, _ in C:
     r = res[f]
-    cells = [(r'\textbf{%.2f}' if abs(100 * r[k] - best[k]) < 0.005 else '%.2f') % (100 * r[k]) for k in ('many', 'med', 'few', 'acc')]
+    cells = [(r'\textbf{%.1f}' if '%.1f' % (100 * r[k]) == '%.1f' % best[k] else '%.1f') % (100 * r[k]) for k in ('many', 'med', 'few', 'acc')]
     peak = max(100 * x['few'] for x in json.load(open('results/raw/c100lt/%s.json' % f))['log'])
     if f == 'r100_untf_penalty_3e-3':
         body.append(r'\midrule')
     pre = r'\rowcolor{oursbg} ' if f.startswith('r100_untf_scatteradam') else ''
-    body.append('%s%s & %s & %s & %.2f \\\\' % (pre, lab, sci(float(lr)) if lr else '---', ' & '.join(cells), peak))
+    body.append('%s%s & %s & %s & %.1f \\\\' % (pre, lab, sci(float(lr)) if lr else '---', ' & '.join(cells), peak))
 body10 = []
 for f, lab in [('r10_linear', 'Linear head'), ('r10_cosine', 'Cosine head (unit norms)'),
-               ('r10_untf_scatteradam', '\\ours{} on $\\M$, step size $3\\cdot10^{-4}$'),
-               ('r10_untf_scatteradam_3e-3', '\\ours{} on $\\M$, step size $3\\cdot10^{-3}$')]:
+               ('r10_untf_scatteradam', '\\our{} on $\\M$, step size $3\\cdot10^{-4}$'),
+               ('r10_untf_scatteradam_3e-3', '\\our{} on $\\M$, step size $3\\cdot10^{-3}$')]:
     D = json.load(open('results/raw/c100lt/%s.json' % f)); r = D['log'][-1]
     assert r['epoch'] == 2000
-    body10.append('%s & & %.2f & %.2f & & %.2f & \\\\' % (lab, 100 * r['many'], 100 * r['med'], 100 * r['acc']))
+    body10.append('%s & & %.1f & %.1f & & %.1f & \\\\' % (lab, 100 * r['many'], 100 * r['med'], 100 * r['acc']))
     print('c100 rho=10', f, round(100 * r['acc'], 2))
 write('gen_c100.tex', [
     r'\begin{table}[!htbp]', r'\centering', r'\colortables',
-    r'\caption{\textbf{CIFAR-100-LT, every run} (ResNet-32, $d=64$, 2000 epochs). Top: imbalance ratio 100; test accuracy '
-    r'(\%) on many-shot ($>100$ training images), medium-shot and few-shot ($<20$) classes and on all classes, and the '
-    r'highest few-shot accuracy reached during training. Bottom: imbalance ratio 10, which has no few-shot class. Bold marks '
-    r'the best value in each column of the top block.}',
+    r'\caption{\textbf{CIFAR-100-LT, every run} (ResNet-32, $d=64$, 2000 epochs). Test accuracy (\%) on many-, medium-, '
+    r'few-shot and all classes, and the best few-shot accuracy during training. Top: imbalance ratio 100. Bottom: ratio 10. '
+    r'Bold: best in each column of the top block.}',
     r'\label{tab:c100-full}', r'\small', r'\setlength{\tabcolsep}{5pt}',
     r'\begin{tabular}{lcccccc}', r'\toprule',
     r'\rowcolor{headbg} Head and optimizer & head step size & many & medium & few & all & best few \\', r'\midrule'] + body +

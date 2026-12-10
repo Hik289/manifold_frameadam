@@ -44,4 +44,7 @@ def setup():
 
 
 def panel_label(ax, s):
+    # sentence case for every panel title: '(a) word vectors' -> '(a) Word vectors'
+    if len(s) > 4 and s[0] == '(' and s[2:4] == ') ' and s[4].islower():
+        s = s[:4] + s[4].upper() + s[5:]
     ax.set_title(s, loc='left', fontweight='bold', pad=3)

@@ -3,6 +3,15 @@ tab:teacher-full  final rare-class accuracy and epochs to 90% of the best final 
                   K, imbalance ratio and both step sizes;
 tab:teacher-ablation  variants of ScatterAdam at K=48 (step size 1e-2)."""
 import json, glob
+
+
+def tex_sci(x):
+    """x in LaTeX scientific notation, one significant digit: 3e-01 -> $3\\cdot10^{-1}$."""
+    m, e = ('%.0e' % x).split('e')
+    e = int(e)
+    return r'$10^{%d}$' % e if m == '1' else r'$%s\cdot10^{%d}$' % (m, e)
+
+
 runs = {}
 for f in glob.glob('results/raw/teacher_sweep/t_*.json'):
     D = json.load(open(f)); a = D['args']
@@ -10,8 +19,8 @@ for f in glob.glob('results/raw/teacher_sweep/t_*.json'):
         continue
     runs[(a['K'], int(a['imb']), a['method'], a['lr'])] = D['log']
 MAIN = ['scatteradam', 'radam', 'rsgd', 'penalty', 'projadam']
-NAMES = {'scatteradam': r'\ours{}', 'radam': 'R-Adam', 'rsgd': 'R-SGD', 'penalty': 'Penalty', 'projadam': 'Proj.\\ Adam',
-         'scatteradam_w': r'\ours{}, metric-consistent direction', 'radam_notransport': 'R-Adam without transport',
+NAMES = {'scatteradam': r'\our{}', 'radam': 'R-Adam', 'rsgd': 'R-SGD', 'penalty': 'Penalty', 'projadam': 'Proj.\\ Adam',
+         'scatteradam_w': r'\our{}, metric-consistent direction', 'radam_notransport': 'R-Adam without transport',
          'altadam': 'Adam with one projection round'}
 
 
@@ -34,17 +43,17 @@ for lr in [0.01, 0.001]:
                 continue
             fin = [100 * runs[(K, rho, m, lr)][-1]['tail_acc'] for m in MAIN]
             ts = [t90(runs[(K, rho, m, lr)], b) for m in MAIN]
+            fin = [float('%.1f' % v) for v in fin]
             bf = max(fin); bt = min(t for t in ts if t is not None)
-            cf = [r'\textbf{%.2f}' % v if abs(v - bf) < 1e-9 else '%.2f' % v for v in fin]
+            cf = [r'\textbf{%.1f}' % v if abs(v - bf) < 1e-9 else '%.1f' % v for v in fin]
             ct = [(r'\textbf{%d}' % t if t == bt else '%d' % t) if t is not None else r'$>2000$' for t in ts]
             rows.append('%d & %d & %s & %s \\\\' % (K, rho, ' & '.join(cf), ' & '.join(ct)))
 tab = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
-       r'\caption{\textbf{Planted head, all settings} ($d=16$, $K$ classes, imbalance ratio $\rho$, 2000 epochs). '
-       r'Left: final test accuracy (\%) on the $K/4$ rarest classes. Right: epochs until the rare-class accuracy first '
-       r'reaches 90\% of the best final value among the five methods ($>2000$: never). All methods use the same step size. '
-       r'Bold marks the best value in each block of a row.}',
+       r'\caption{\textbf{Planted head, all settings} ($d=16$, 2000 epochs, same step size for all). Left: final '
+       r'rare-class test accuracy (\%). Right: epochs to 90\% of the best final value ($>2000$: never). Bold: best in each '
+       r'block.}',
        r'\label{tab:teacher-full}', r'\small', r'\setlength{\tabcolsep}{3.6pt}',
-       r'\begin{tabular}{cc*{5}{c}*{5}{c}}', r'\toprule',
+       r'\begin{tabular}{cc>{\columncolor{oursbg}}c*{4}{c}>{\columncolor{oursbg}}c*{4}{c}}', r'\toprule',
        r'\rowcolor{headbg} & & \multicolumn{5}{c}{final rare-class accuracy (\%)} & \multicolumn{5}{c}{epochs to 90\% of the best} \\',
        r'\rowcolor{headbg} $K$ & $\rho$ & ' + ' & '.join(NAMES[m] for m in MAIN) + ' & ' + ' & '.join(NAMES[m] for m in MAIN) + r' \\',
        r'\midrule'] + rows + [r'\bottomrule', r'\end{tabular}', r'\end{table}']
@@ -60,23 +69,22 @@ for rho in [100, 1000]:
         feas = L[-1].get('feas')
         tight = feas[0] if isinstance(feas, list) else None
         pre = r'\rowcolor{oursbg} ' if m == 'scatteradam' else ''
-        ab.append(pre + '%d & %s & %.2f & %s & %s \\\\' % (rho, NAMES[m], 100 * L[-1]['tail_acc'], '%d' % t if t else r'$>2000$',
-                                                             '%.0e' % tight if tight is not None and tight > 1e-5 else r'$<10^{-5}$'))
+        ab.append(pre + '%d & %s & %.1f & %s & %s \\\\' % (rho, NAMES[m], 100 * L[-1]['tail_acc'], '%d' % t if t else r'$>2000$',
+                                                             tex_sci(tight) if tight is not None and tight > 1e-5 else r'$<10^{-5}$'))
 tab2 = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
-        r'\caption{\textbf{Variants of \ours{} on the planted head} ($d=16$, $K=48$, step size $10^{-2}$): final rare-class '
-        r'accuracy (\%), epochs to 90\% of the best final value of the five main methods, and the distance '
-        r'$\fnorm{FF^\top-\alpha I_d}$ of the final head from tightness.}',
+        r'\caption{\textbf{Variants of \our{} on the planted head} ($K=48$, step size $10^{-2}$): final rare-class '
+        r'accuracy (\%), epochs to 90\% of the best, and distance $\fnorm{FF^\top-\alpha I_d}$ from tightness.}',
         r'\label{tab:teacher-ablation}', r'\small', r'\setlength{\tabcolsep}{3.5pt}',
         r'\begin{tabular}{clccc}', r'\toprule',
         r'\rowcolor{headbg} $\rho$ & Method & rare acc. & epochs & tightness \\', r'\midrule'] + ab + [r'\bottomrule', r'\end{tabular}', r'\end{table}']
 open('out/appRes_teacher.tex', 'w').write(
     '\\subsection{Planted Head}\n\\label{app:res-teacher}\n\n'
     'Table~\\ref{tab:teacher-full} lists every setting of the planted head at both step sizes, and '
-    'Table~\\ref{tab:teacher-ablation} compares variants of \\ours{} at both imbalance ratios (\\Cref{tab:ablation} shows $\\rho=1000$ with the accuracy after 20 epochs).\n\n' + '\n'.join(tab) + '\n\n' + '\n'.join(tab2) + '\n')
+    'Table~\\ref{tab:teacher-ablation} compares variants of \\our{} at both imbalance ratios (\\Cref{tab:ablation} shows $\\rho=1000$ with the accuracy after 20 epochs).\n\n' + '\n'.join(tab) + '\n\n' + '\n'.join(tab2) + '\n')
 print(len(rows), 'rows;', len(ab), 'ablation rows')
 
 # main-text ablation (K = 48, rho = 1000, step size 1e-2): each row changes one part of ScatterAdam
-MAINAB = [('scatteradam', r'\textbf{\ours{} (ours)}'),
+MAINAB = [('scatteradam', r'\textbf{\our{} (ours)}'),
           None, ('radam', r'one scalar (R-Adam)'), ('projadam', r'per entry, retraction'),
           ('altadam', r'per entry, one round'),
           None, ('radam_notransport', r'scalar, no transport'),
@@ -108,12 +116,11 @@ for item in MAINAB:
     pre = r'\rowcolor{oursbg} ' if m == 'scatteradam' else r'\quad '
     lines.append(pre + name + ' & ' + ' & '.join(cells) + r' \\')
 tab3 = [r'\begin{table}[t]', r'\centering', r'\colortables',
-        r'\caption{\textbf{Which part of \ours{} makes rare classes fast.} Planted head of \Cref{tab:main} '
-        r'($\rho=1000$), same columns; each row below the first changes one part. One round: alternating projections instead of '
-        r'the retraction. Weighted: projection orthogonal for the metric of $\hat v_t$.}',
+        r'\caption{\textbf{Ablation.} Planted head of \Cref{tab:main}; each row below the first changes one part of \our{}. '
+        r'One round: one round of alternating projections instead of the retraction. Weighted: projection in the metric of $\hat v_t$.}',
         r'\label{tab:ablation}', r'\vspace{-0.6em}', r'\small', r'\setlength{\tabcolsep}{2.6pt}',
         r'\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}', r'\toprule',
-        r'\rowcolor{headbg} Variant & ep.\,20\,$\uparrow$ & to 90\%\,$\downarrow$ & final\,$\uparrow$ & on $\M$ \\',
+        r'\rowcolor{headbg} Variant & ep.\,20 & to 90\%\,$\downarrow$ & ep.\,2000 & on $\M$ \\',
         r'\midrule'] + lines + [r'\bottomrule', r'\end{tabularx}', r'\vspace{-1.2em}', r'\end{table}']
 open('out/ablation_table.tex', 'w').write('\n'.join(tab3) + '\n')
 print('\n'.join(lines))
