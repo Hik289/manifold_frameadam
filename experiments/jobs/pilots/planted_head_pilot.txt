@@ -1,0 +1,10 @@
+run_teacher.py --method scatteradam --lr 1e-3 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_scatteradam_1e-3.json
+run_teacher.py --method scatteradam --lr 1e-2 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_scatteradam_1e-2.json
+run_teacher.py --method radam --lr 1e-3 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_radam_1e-3.json
+run_teacher.py --method radam --lr 1e-2 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_radam_1e-2.json
+run_teacher.py --method rsgd --lr 1e-3 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_rsgd_1e-3.json
+run_teacher.py --method rsgd --lr 1e-2 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_rsgd_1e-2.json
+run_teacher.py --method projadam --lr 1e-3 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_projadam_1e-3.json
+run_teacher.py --method projadam --lr 1e-2 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_projadam_1e-2.json
+run_teacher.py --method penalty --lr 1e-3 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_penalty_1e-3.json
+run_teacher.py --method penalty --lr 1e-2 --epochs 2000 --eval_every 10 --out ../runs/teacher/t_penalty_1e-2.json

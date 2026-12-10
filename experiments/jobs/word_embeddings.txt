@@ -1,0 +1,17 @@
+run_glove.py --epochs 2000 --eval_every 20 --method scatteradam --lr 1e-2 --out ../runs/glove/scatteradam_1e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method radam --lr 1e-2 --out ../runs/glove/radam_1e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method scatteradam --lr 3e-2 --out ../runs/glove/scatteradam_3e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method radam --lr 3e-2 --out ../runs/glove/radam_3e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method projadam --lr 3e-3 --out ../runs/glove/projadam_3e-3.json
+run_glove.py --epochs 2000 --eval_every 20 --method rsgd --lr 1000 --out ../runs/glove/rsgd_1000.json
+run_glove.py --epochs 2000 --eval_every 20 --method adam --lr 3e-3 --out ../runs/glove/adam_3e-3.json
+run_glove.py --epochs 2000 --eval_every 20 --method adagrad --lr 0.05 --out ../runs/glove/adagrad_0.05.json
+run_glove.py --epochs 2000 --eval_every 20 --method oblique --lr 1e-2 --out ../runs/glove/oblique_1e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method parseval --lr 1e-2 --out ../runs/glove/parseval_1e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method penalty --lr 3e-3 --lam 1e-2 --out ../runs/glove/penalty_lam1e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method projadam --lr 1e-2 --out ../runs/glove/projadam_1e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method rsgd --lr 3000 --out ../runs/glove/rsgd_3000.json
+run_glove.py --epochs 2000 --eval_every 20 --method penalty --lr 3e-3 --lam 1e-1 --out ../runs/glove/penalty_lam1e-1.json
+run_glove.py --epochs 2000 --eval_every 20 --method oblique --lr 3e-2 --out ../runs/glove/oblique_3e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method parseval --lr 3e-2 --out ../runs/glove/parseval_3e-2.json
+run_glove.py --epochs 2000 --eval_every 20 --method adam --lr 1e-2 --out ../runs/glove/adam_1e-2.json

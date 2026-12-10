@@ -1,0 +1,4 @@
+run_packing.py --pairs 3x5,3x6,3x7,3x8,3x9,3x10,4x6 --T 2000 --out ../runs/packing/pack_a.json
+run_packing.py --pairs 4x7,4x8,4x9,4x10,4x12,5x7,5x8 --T 2000 --out ../runs/packing/pack_b.json
+run_packing.py --pairs 5x10,5x11,5x12,5x16,6x8,6x9,6x12 --T 2000 --out ../runs/packing/pack_c.json
+run_packing.py --pairs 6x16,7x10,7x14,7x28,8x12,8x16,8x20 --T 2000 --out ../runs/packing/pack_d.json

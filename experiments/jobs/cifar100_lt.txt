@@ -1,0 +1,15 @@
+train_e2e.py --imb 100 --head designed --out ../runs/c100lt/r100_designed.json
+train_e2e.py --imb 100 --head untf --hopt projadam --hlr 1e-3 --init designed --out ../runs/c100lt/r100_untf_projadam.json
+train_e2e.py --imb 10 --head linear --out ../runs/c100lt/r10_linear.json
+train_e2e.py --imb 10 --head untf --hopt scatteradam --hlr 3e-4 --init designed --out ../runs/c100lt/r10_untf_scatteradam.json
+train_e2e.py --imb 100 --head parseval --hopt parseval --hlr 1e-3 --out ../runs/c100lt/r100_parseval.json
+train_e2e.py --imb 100 --head untf --hopt scatteradam --hlr 3e-3 --init designed --fast 1 --out ../runs/c100lt/r100_untf_scatteradam_3e-3.json
+train_e2e.py --imb 100 --head untf --hopt radam --hlr 3e-3 --init designed --fast 1 --out ../runs/c100lt/r100_untf_radam_3e-3.json
+train_e2e.py --imb 100 --head untf --hopt penalty --hlr 3e-3 --lam 1 --init designed --out ../runs/c100lt/r100_untf_penalty_3e-3.json
+train_e2e.py --imb 100 --head untf --hopt rsgd --hlr 0.1 --init designed --fast 1 --out ../runs/c100lt/r100_untf_rsgd_0.1.json
+train_e2e.py --imb 10 --head cosine --hopt oblique --hlr 3e-3 --out ../runs/c100lt/r10_cosine.json
+train_e2e.py --imb 10 --head untf --hopt scatteradam --hlr 3e-3 --init designed --fast 1 --out ../runs/c100lt/r10_untf_scatteradam_3e-3.json
+train_e2e.py --imb 100 --head linear --out ../runs/c100lt/r100_linear.json
+train_e2e.py --imb 100 --head cosine --hopt oblique --hlr 3e-3 --out ../runs/c100lt/r100_cosine.json
+train_e2e.py --imb 100 --head fixed --out ../runs/c100lt/r100_fixed.json
+train_e2e.py --imb 100 --head untf --hopt scatteradam --hlr 3e-4 --init designed --out ../runs/c100lt/r100_untf_scatteradam.json

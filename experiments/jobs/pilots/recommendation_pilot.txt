@@ -1,0 +1,34 @@
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method scatteradam --lr 1e-3 --out ../runs/rec_pilot2/softmax_scatteradam_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method scatteradam --lr 3e-3 --out ../runs/rec_pilot2/softmax_scatteradam_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method oblique --lr 1e-3 --out ../runs/rec_pilot2/softmax_oblique_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method oblique --lr 3e-3 --out ../runs/rec_pilot2/softmax_oblique_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method cosine --lr 1e-3 --out ../runs/rec_pilot2/softmax_cosine_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method cosine --lr 3e-3 --out ../runs/rec_pilot2/softmax_cosine_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method projadam --lr 1e-3 --out ../runs/rec_pilot2/softmax_projadam_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method projadam --lr 3e-3 --out ../runs/rec_pilot2/softmax_projadam_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method radam --lr 1e-3 --out ../runs/rec_pilot2/softmax_radam_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method radam --lr 3e-3 --out ../runs/rec_pilot2/softmax_radam_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method penalty --lr 1e-3 --out ../runs/rec_pilot2/softmax_penalty_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method penalty --lr 3e-3 --out ../runs/rec_pilot2/softmax_penalty_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method parseval --lr 1e-3 --out ../runs/rec_pilot2/softmax_parseval_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method parseval --lr 3e-3 --out ../runs/rec_pilot2/softmax_parseval_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method free --lr 1e-3 --wd 0 --out ../runs/rec_pilot2/softmax_free_wd0.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method free --lr 1e-3 --wd 1e-4 --out ../runs/rec_pilot2/softmax_free_wd1e-4.json
+run_rec2.py --dataset ml100k --d 64 --loss softmax --bs 256 --epochs 300 --eval_every 20 --method rsgd --lr 0.3 --out ../runs/rec_pilot2/softmax_rsgd_0.3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method scatteradam --lr 1e-3 --out ../runs/rec_pilot2/bpr_scatteradam_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method scatteradam --lr 3e-3 --out ../runs/rec_pilot2/bpr_scatteradam_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method oblique --lr 1e-3 --out ../runs/rec_pilot2/bpr_oblique_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method oblique --lr 3e-3 --out ../runs/rec_pilot2/bpr_oblique_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method cosine --lr 1e-3 --out ../runs/rec_pilot2/bpr_cosine_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method cosine --lr 3e-3 --out ../runs/rec_pilot2/bpr_cosine_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method projadam --lr 1e-3 --out ../runs/rec_pilot2/bpr_projadam_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method projadam --lr 3e-3 --out ../runs/rec_pilot2/bpr_projadam_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method radam --lr 1e-3 --out ../runs/rec_pilot2/bpr_radam_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method radam --lr 3e-3 --out ../runs/rec_pilot2/bpr_radam_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method penalty --lr 1e-3 --out ../runs/rec_pilot2/bpr_penalty_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method penalty --lr 3e-3 --out ../runs/rec_pilot2/bpr_penalty_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method parseval --lr 1e-3 --out ../runs/rec_pilot2/bpr_parseval_1e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method parseval --lr 3e-3 --out ../runs/rec_pilot2/bpr_parseval_3e-3.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method free --lr 1e-3 --wd 0 --out ../runs/rec_pilot2/bpr_free_wd0.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method free --lr 1e-3 --wd 1e-4 --out ../runs/rec_pilot2/bpr_free_wd1e-4.json
+run_rec2.py --dataset ml100k --d 64 --loss bpr --bs 4096 --epochs 300 --eval_every 20 --method rsgd --lr 0.3 --out ../runs/rec_pilot2/bpr_rsgd_0.3.json
