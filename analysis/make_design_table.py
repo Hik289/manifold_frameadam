@@ -1,4 +1,4 @@
-"""Frame-design results (data/raw/packing) -> main-text summary table and appendix table."""
+"""Frame-design results (results/raw/packing) -> main-text summary table and appendix table."""
 import json, glob, math, re
 rows = []
 for f in sorted(glob.glob('results/raw/packing/*.json')):
@@ -45,7 +45,7 @@ for r in rows:
     for m in H:
         ex = 100 * (r[m]['coh'] - best) / best
         c = '%.1f' % ex if ex >= 0.05 else '0.0'
-        if r[m]['coh'] <= best * (1 + TOL):
+        if c == '0.0':
             c = r'\textbf{' + c + '}'
         cells.append(c)
     bk = best_known.get((r['d'], r['N']))

@@ -22,8 +22,8 @@ def st(m):
 
 
 fig, axes = plt.subplots(1, 3, figsize=(FULL, 1.85))
-for ax, key, lab, title in [(axes[0], 'test', 'similarity, six test sets', '(a) word similarity'),
-                            (axes[1], 'EN-RW-STANFORD', 'similarity, rare words (RW)', '(b) rare words')]:
+for ax, key, lab, title in [(axes[0], 'test', 'similarity (%), six test sets', '(a) word similarity'),
+                            (axes[1], 'EN-RW-STANFORD', 'similarity (%), rare words', '(b) rare words')]:
     for m in METHODS + ['adam']:
         if m not in SEL:
             continue

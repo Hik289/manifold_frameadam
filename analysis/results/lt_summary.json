@@ -771,7 +771,7 @@
   }
  },
  "penalty": {
-  "label": "Penalty for $\\M$",
+  "label": "Adam with a penalty",
   "cifar": {
    "acc": 0.4042,
    "many": 0.6854285714285715,

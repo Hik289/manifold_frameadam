@@ -1,4 +1,4 @@
-"""Turn the long-tailed result JSONs (data/raw) into the main-text table (tab:lt), the appendix table
+"""Turn the long-tailed result JSONs (results/raw) into the main-text table (tab:lt), the appendix table
 (tab:lt-full) and the summary JSON used for the numbers quoted in the text. Final-epoch values only;
 for every head and setting the step size is the one with the best final validation accuracy."""
 import json, glob, os
@@ -36,7 +36,7 @@ HEADS = [
     ('parseval', 'Tight head (no unit norms)', 'r100_parseval', 'parseval'),
     ('fixed', 'Fixed random frame', 'r100_fixed', 'fixed'),
     ('designed', 'Fixed designed frame', 'r100_designed', 'designed'),
-    ('penalty', 'Penalty for $\\M$', 'r100_untf_penalty_3e-3', 'untf_penalty'),
+    ('penalty', 'Adam with a penalty', 'r100_untf_penalty_3e-3', 'untf_penalty'),
     ('rsgd', 'Riemannian SGD on $\\M$', 'r100_untf_rsgd_0.1', 'untf_rsgd'),
     ('radam', 'Riemannian Adam on $\\M$', 'r100_untf_radam_3e-3', 'untf_radam'),
     ('projadam', 'Projected Adam on $\\M$', 'r100_untf_projadam', 'untf_projadam'),
@@ -85,7 +85,8 @@ def table(rows, cols, header1, header2, caption, label, env='table*', width=r'\t
     best = [max([vals[k][j] for k in rows if vals[k][j] is not None], default=None) for j in range(ncol)]
     out = [r'\begin{%s}[%s]' % (env, place), r'\centering', r'\colortables', r'\caption{%s}' % caption, r'\label{%s}' % label,
            r'\vspace{-0.6em}', size] + ([r'\setlength{\tabcolsep}{%s}' % sep] if sep else []) + [
-           r'\begin{tabularx}{%s}{>{\raggedright\arraybackslash}p{%s}*{%d}{>{\centering\arraybackslash}X}}' % (width, first, ncol),
+           r'\begin{tabularx}{%s}{%s*{%d}{>{\centering\arraybackslash}X}}' % (
+               width, 'l' if first == 'l' else r'>{\raggedright\arraybackslash}p{%s}' % first, ncol),
            r'\toprule', r'\rowcolor{headbg} ' + header1 + r' \\', r'\rowcolor{headbg} ' + header2 + r' \\', r'\midrule']
     for k in rows:
         cc = []
@@ -102,17 +103,17 @@ def table(rows, cols, header1, header2, caption, label, env='table*', width=r'\t
     return '\n'.join(out) + '\n'
 
 
-main_cols = [('cifar4', None)] + [('mlp', s) for s, _, _ in MAIN_MLP]
-h1 = ' & \\multicolumn{4}{c}{CIFAR-100-LT} & \\multicolumn{2}{c}{F-MNIST}'
-h2 = 'Head & many & med. & few & all & all & rare'
+main_cols = [('cifar4', None)]
+h1 = r' & \multicolumn{4}{c}{test accuracy (\%) on the classes}'
+h2 = 'Head & many & medium & few & all'
 SHORT = {'linear': 'Linear', 'cosine': 'Cosine (unit norms)', 'parseval': 'Tight (no unit norms)',
          'fixed': 'Fixed random frame', 'designed': 'Fixed designed frame', 'projadam': 'On $\\M$: proj.\\ Adam',
          'poise': 'On $\\M$: \\our{} (ours)'}
-cap = (r'\textbf{Long-tailed classification.} Test accuracy (\%) after 2000 epochs. CIFAR-100-LT ($d=64$): many-shot '
-       r'($>100$ images), medium-shot, few-shot ($<20$) and all classes. Fashion-MNIST ($d=4$): all and the five rarest classes.')
+cap = (r'\textbf{Long-tailed CIFAR-100} (imbalance ratio 100, $d=64$, 2000 epochs). Test accuracy on the classes with '
+       r'101 to 500 (many), 20 to 100 (medium) and 5 to 19 training images (few), and on all classes.')
 open('out/lt_table.tex', 'w').write(table(MAIN, main_cols, h1, h2, cap, 'tab:lt', env='table',
-                                                        width=r'\columnwidth', first='3.6cm', size=r'\footnotesize',
-                                                        sep='1.3pt', names=SHORT))
+                                                        width=r'\columnwidth', first='l', size=r'\small',
+                                                        sep='3pt', names=SHORT))
 
 full_cols = [('mlp', s) for s, _, _ in MLP]
 h1f = ' & ' + ' & '.join('\\multicolumn{2}{c}{%s}' % n for _, n, _ in MLP)

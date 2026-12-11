@@ -1,9 +1,9 @@
-"""Imbalanced teacher (data/raw/teacher_sweep): a planted unit-norm tight frame with d=16 and K classes, class
+"""Imbalanced teacher (results/raw/teacher_sweep): a planted unit-norm tight frame with d=16 and K classes, class
 sizes decaying exponentially with ratio rho; five optimizers train the same head on M with the same step size.
 (a) rare-class test accuracy against epochs for N=48, rho=1000;
 (b) rare-class accuracy after 50 epochs against rho (N=48);
 (c) final rare-class accuracy (epoch 2000) against rho (N=48).
-Also writes data/teacher_summary.json (all K, rho, step sizes) for the appendix table and the text."""
+Also writes results/teacher_summary.json (all K, rho, step sizes) for the appendix table and the text."""
 import json, glob, os
 import numpy as np
 import matplotlib.pyplot as plt

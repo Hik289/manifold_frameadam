@@ -5,7 +5,7 @@
     drift rate, best step size of a three-point grid for every method;
 (d) word embeddings on text8 (Zipfian word counts): mean Spearman correlation on the six test benchmarks
     against epochs, step size chosen by the final dev score.
-Also writes data/speed_summary.json with every number quoted in the text and in Table 2."""
+Also writes results/speed_summary.json with every number quoted in the text and in Table 2."""
 import json, glob, os
 import numpy as np
 import matplotlib.pyplot as plt

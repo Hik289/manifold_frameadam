@@ -1,4 +1,4 @@
-"""Appendix tables of the imbalanced teacher (data/raw/teacher_sweep):
+"""Appendix tables of the imbalanced teacher (results/raw/teacher_sweep):
 tab:teacher-full  final rare-class accuracy and epochs to 90% of the best final rare-class accuracy, for every
                   K, imbalance ratio and both step sizes;
 tab:teacher-ablation  variants of POISE at N=48 (step size 1e-2)."""
@@ -46,12 +46,12 @@ for lr in [0.01, 0.001]:
             fin = [float('%.1f' % v) for v in fin]
             bf = max(fin); bt = min(t for t in ts if t is not None)
             cf = [r'\textbf{%.1f}' % v if abs(v - bf) < 1e-9 else '%.1f' % v for v in fin]
-            ct = [(r'\textbf{%d}' % t if t == bt else '%d' % t) if t is not None else r'$>2000$' for t in ts]
+            ct = [(r'\textbf{%d}' % t if t == bt else '%d' % t) if t is not None else '---' for t in ts]
             rows.append('%d & %d & %s & %s \\\\' % (K, rho, ' & '.join(cf), ' & '.join(ct)))
 tab = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
        r'\caption{\textbf{Planted head, all settings} ($d=16$, 2000 epochs, same step size for all). Left: final '
-       r'rare-class test accuracy (\%). Right: epochs to 90\% of the best final value ($>2000$: never). Bold: best in each '
-       r'block.}',
+       r'rare-class test accuracy (\%). Right: epochs until it reaches 90\% of the best final value (---: not reached in '
+       r'2000 epochs). Bold: best in each block.}',
        r'\label{tab:teacher-full}', r'\small', r'\setlength{\tabcolsep}{3.6pt}',
        r'\begin{tabular}{cc>{\columncolor{oursbg}}c*{4}{c}>{\columncolor{oursbg}}c*{4}{c}}', r'\toprule',
        r'\rowcolor{headbg} & & \multicolumn{5}{c}{final rare-class accuracy (\%)} & \multicolumn{5}{c}{epochs to 90\% of the best} \\',
@@ -69,11 +69,12 @@ for rho in [100, 1000]:
         feas = L[-1].get('feas')
         tight = feas[0] if isinstance(feas, list) else None
         pre = r'\rowcolor{oursbg} ' if m == 'poise' else ''
-        ab.append(pre + '%d & %s & %.1f & %s & %s \\\\' % (rho, NAMES[m], 100 * L[-1]['tail_acc'], '%d' % t if t else r'$>2000$',
-                                                             tex_sci(tight) if tight is not None and tight > 1e-5 else r'$<10^{-5}$'))
+        ab.append(pre + '%d & %s & %.1f & %s & %s \\\\' % (rho, NAMES[m], 100 * L[-1]['tail_acc'], '%d' % t if t else '---',
+                                                             tex_sci(tight)))
 tab2 = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
-        r'\caption{\textbf{Variants of \our{} on the planted head} ($N=48$, step size $10^{-2}$): final rare-class '
-        r'accuracy (\%), epochs to 90\% of the best, and distance $\fnorm{FF^\top-\alpha I_d}$ from tightness.}',
+        r'\caption{\textbf{Variants of \our{} on the planted head} ($N=48$, step size $10^{-2}$). Rare acc.: final rare-class '
+        r'test accuracy (\%). Epochs: epochs until it reaches 90\% of the best final value (---: not reached in 2000 '
+        r'epochs). Tightness: final distance $\fnorm{FF^\top-\alpha I_d}$.}',
         r'\label{tab:teacher-ablation}', r'\small', r'\setlength{\tabcolsep}{3.5pt}',
         r'\begin{tabular}{clccc}', r'\toprule',
         r'\rowcolor{headbg} $\rho$ & Method & rare acc. & epochs & tightness \\', r'\midrule'] + ab + [r'\bottomrule', r'\end{tabular}', r'\end{table}']
@@ -106,21 +107,20 @@ bt = min(v['t'] for v in vals.values() if v['t'] is not None)
 lines, g = [], 0
 for item in MAINAB:
     if item is None:
-        lines.append(r'\rowcolor{groupbg}\multicolumn{5}{@{}l}{\textit{%s}} \\' % GROUPS[g]); g += 1
+        lines.append(r'\rowcolor{groupbg}\multicolumn{3}{@{}l}{\textit{%s}} \\' % GROUPS[g]); g += 1
         continue
     m, name = item; v = vals[m]
     bold = lambda s, c: r'\textbf{%s}' % s if c else s
-    cells = [bold('%.1f' % v['e20'], v['e20'] == be20),
-             bold('%d' % v['t'], v['t'] == bt) if v['t'] is not None else r'$>$2000',
-             bold('%.1f' % v['fin'], v['fin'] == bfin), r'\cmark' if v['on'] else r'\xmark']
+    cells = [bold('%.1f' % v['e20'], v['e20'] == be20), bold('%.1f' % v['fin'], v['fin'] == bfin)]
     pre = r'\rowcolor{oursbg} ' if m == 'poise' else r'\quad '
     lines.append(pre + name + ' & ' + ' & '.join(cells) + r' \\')
 tab3 = [r'\begin{table}[t]', r'\centering', r'\colortables',
-        r'\caption{\textbf{Ablation.} Planted head of \Cref{tab:main}; each row below the first changes one part of \our{}. '
-        r'One round: one round of alternating projections instead of the retraction. Weighted: projection in the metric of $\hat v_t$.}',
-        r'\label{tab:ablation}', r'\vspace{-0.6em}', r'\small', r'\setlength{\tabcolsep}{2.6pt}',
-        r'\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}', r'\toprule',
-        r'\rowcolor{headbg} Variant & ep.\,20 & to 90\%\,$\downarrow$ & ep.\,2000 & on $\M$ \\',
+        r'\caption{\textbf{Ablation} on the planted head of \Cref{tab:main}: rare-class test accuracy (\%) after 20 and 2000 '
+        r'epochs. Each row below the first changes one part of \our{}. One round: one round of alternating projections '
+        r'replaces the retraction, so the iterates leave $\M$. Weighted: projection in the metric of $\hat v_t$.}',
+        r'\label{tab:ablation}', r'\vspace{-0.6em}', r'\small', r'\setlength{\tabcolsep}{4pt}',
+        r'\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xcc@{}}', r'\toprule',
+        r'\rowcolor{headbg} Variant & epoch 20 & epoch 2000 \\',
         r'\midrule'] + lines + [r'\bottomrule', r'\end{tabularx}', r'\vspace{-1.2em}', r'\end{table}']
 open('out/ablation_table.tex', 'w').write('\n'.join(tab3) + '\n')
 print('\n'.join(lines))
