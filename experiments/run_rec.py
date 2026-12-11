@@ -12,7 +12,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from scatteradam.core import FrameOptimizer, random_untf, feasibility, penalty, coherence
+from isotropyadam.core import FrameOptimizer, random_untf, feasibility, penalty, coherence
 
 DATA = os.environ.get('REC_DATA', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data'))
 
@@ -54,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='ml1m')
     ap.add_argument('--d', type=int, default=64)
-    ap.add_argument('--method', default='scatteradam')   # free | oblique | parseval | scatteradam | radam | rsgd | projadam | penalty
+    ap.add_argument('--method', default='isotropyadam')   # free | oblique | parseval | isotropyadam | radam | rsgd | projadam | penalty
     ap.add_argument('--lr', type=float, default=1e-3)    # frame / item learning rate
     ap.add_argument('--ulr', type=float, default=1e-3)   # user embeddings (Adam)
     ap.add_argument('--epochs', type=int, default=2000)

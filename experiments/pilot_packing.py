@@ -3,7 +3,7 @@ import sys, os, math, time, json, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))  # use the package without installing it
 import torch
-from scatteradam.core import *
+from isotropyadam.core import *
 
 def lse_coh(F, p):
     G = F.T @ F
@@ -65,7 +65,7 @@ if __name__ == '__main__':
     d, N, T, p = a.d, a.N, a.T, a.p
     F0 = random_untf(d, N)
     res = {'d': d, 'N': N, 'welch': welch_bound(d, N), 'init': coherence(F0)}
-    for method in ['scatteradam', 'scatteradam_naive', 'radam', 'rsgd', 'projadam', 'altadam', 'oblique']:
+    for method in ['isotropyadam', 'isotropyadam_naive', 'radam', 'rsgd', 'projadam', 'altadam', 'oblique']:
         best = None
         for lr in [1e-3, 3e-3, 1e-2, 3e-2]:
             t0 = time.time()

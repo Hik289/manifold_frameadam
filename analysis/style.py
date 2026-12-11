@@ -6,7 +6,7 @@ COL = 3.25      # ICML column width (in)
 FULL = 6.75     # ICML text width (in)
 
 NAME = {
-    'scatteradam': 'ScatterAdam (ours)',
+    'isotropyadam': 'IsotropyAdam (ours)',
     'radam': 'Riemannian Adam',
     'rsgd': 'Riemannian SGD',
     'projadam': 'Projected Adam',
@@ -21,7 +21,7 @@ NAME = {
     'designed': 'Fixed designed frame',
 }
 COLOR = {
-    'scatteradam': '#0b8a3c', 'radam': '#2f6fd0', 'rsgd': '#8e5ab5', 'projadam': '#e09f3e',
+    'isotropyadam': '#0b8a3c', 'radam': '#2f6fd0', 'rsgd': '#8e5ab5', 'projadam': '#e09f3e',
     'altadam': '#c0392b', 'penalty': '#7a7a7a', 'apm': '#9c6b4e', 'oblique': '#5aa9c9',
     'linear': '#555555', 'cosine': '#5aa9c9', 'parseval': '#b07aa1', 'fixed': '#bdbdbd', 'designed': '#7fc99a',
 }

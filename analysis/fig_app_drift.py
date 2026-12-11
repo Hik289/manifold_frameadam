@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from style import setup, FULL, COLOR, NAME, panel_label
 setup()
-METHODS = ['scatteradam', 'radam', 'rsgd', 'penalty', 'projadam']
+METHODS = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
 
 
 def runs(path):
@@ -24,7 +24,7 @@ def runs(path):
 
 
 def st(m):
-    return dict(color=COLOR[m], lw=1.8 if m == 'scatteradam' else 1.0, zorder=4 if m == 'scatteradam' else 2, ms=3.0)
+    return dict(color=COLOR[m], lw=1.8 if m == 'isotropyadam' else 1.0, zorder=4 if m == 'isotropyadam' else 2, ms=3.0)
 
 
 RG = runs('results/raw/teacher_drift/*.json')
@@ -50,7 +50,7 @@ ax.set_xscale('log'); ax.set_xticks(rates); ax.set_xticklabels(['%g' % w for w i
 ax.set_ylim(0, 82)
 ax.set_xlabel(r'drift rate $\omega$ of the rare classes'); ax.set_ylabel('best rare-class accuracy (%)')
 panel_label(ax, r'(c) rare classes rotate, best step size')
-handles = [Line2D([], [], color=COLOR[m], lw=1.8 if m == 'scatteradam' else 1.1, marker='o', ms=3) for m in METHODS]
+handles = [Line2D([], [], color=COLOR[m], lw=1.8 if m == 'isotropyadam' else 1.1, marker='o', ms=3) for m in METHODS]
 fig.legend(handles, [NAME[m] for m in METHODS], loc='upper center', ncol=5, bbox_to_anchor=(0.5, 1.08),
            handlelength=1.8, columnspacing=1.4, fontsize=7)
 fig.tight_layout(w_pad=0.8)

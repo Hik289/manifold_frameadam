@@ -11,7 +11,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from scatteradam.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap, harmonic_untf
+from isotropyadam.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap, harmonic_untf
 
 ROOTS = {
     'mnist': os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'MNIST', 'raw'),
@@ -66,7 +66,7 @@ def main():
     ap.add_argument('--dataset', default='fmnist')
     ap.add_argument('--d', type=int, default=32)
     ap.add_argument('--N', type=int, default=128)
-    ap.add_argument('--method', default='scatteradam')   # scatteradam radam rsgd projadam altadam penalty | free | oblique | parseval | fixed
+    ap.add_argument('--method', default='isotropyadam')   # isotropyadam radam rsgd projadam altadam penalty | free | oblique | parseval | fixed
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--rlr', type=float, default=1e-3)   # readout learning rate (Adam)
     ap.add_argument('--epochs', type=int, default=2000)

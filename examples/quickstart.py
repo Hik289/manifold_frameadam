@@ -2,7 +2,7 @@
 
 Inputs come from a planted head: x = s * f*_y + noise, where the class vectors f*_1, ..., f*_K form a unit-norm tight
 frame in R^d and the class frequencies fall exponentially (ratio 100). The head F in R^{d x K} starts at a random
-unit-norm tight frame and is trained with ScatterAdam and with Riemannian Adam, which differs only in keeping one
+unit-norm tight frame and is trained with IsotropyAdam and with Riemannian Adam, which differs only in keeping one
 scalar second moment instead of one per class. The script prints the accuracy on the rarest third of the classes.
 """
 import os
@@ -12,7 +12,7 @@ import torch
 import torch.nn.functional as Fnn
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
-from scatteradam import LeanScatterAdam, ScatterAdam, feasibility, random_untf  # noqa: E402
+from isotropyadam import LeanIsotropyAdam, IsotropyAdam, feasibility, random_untf  # noqa: E402
 
 d, K, ratio, n_max, scale = 8, 24, 100.0, 400, 4.0
 g = torch.Generator().manual_seed(0)
@@ -44,8 +44,8 @@ def run(make_opt, steps=300):
 
 print(f"planted head: d={d}, K={K} classes, imbalance ratio {ratio:.0f}, {len(y)} training points")
 print(f"{'optimizer':<18}" + "".join(f"{'step ' + str(t):>10}" for t in (10, 30, 100, 300)) + "     on M")
-for name, make in [("ScatterAdam", lambda p: ScatterAdam(p, lr=3e-2)),
-                   ("Riemannian Adam", lambda p: LeanScatterAdam(p, lr=3e-2, method="radam"))]:
+for name, make in [("IsotropyAdam", lambda p: IsotropyAdam(p, lr=3e-2)),
+                   ("Riemannian Adam", lambda p: LeanIsotropyAdam(p, lr=3e-2, method="radam"))]:
     F, curve = run(make)
     tight, norms = feasibility(F)
     print(f"{name:<18}" + "".join(f"{a:10.1f}" for _, a in curve) + f"    {max(tight, norms):.0e}")

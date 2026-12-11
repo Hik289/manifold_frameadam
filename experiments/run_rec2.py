@@ -14,11 +14,11 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from scatteradam.core import FastScatterAdam, random_untf, penalty, coherence
+from isotropyadam.core import FastIsotropyAdam, random_untf, penalty, coherence
 from run_vq import ObliqueAdam, ParsevalAdam
 
 DATA = os.environ.get('REC_DATA', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data'))
-UNTF_OPT = ('scatteradam', 'radam', 'rsgd', 'projadam')
+UNTF_OPT = ('isotropyadam', 'radam', 'rsgd', 'projadam')
 
 
 def load(name):
@@ -82,7 +82,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='ml1m')
     ap.add_argument('--d', type=int, default=64)
-    ap.add_argument('--method', default='scatteradam')
+    ap.add_argument('--method', default='isotropyadam')
     ap.add_argument('--loss', default='softmax')
     ap.add_argument('--lr', type=float, default=1e-3)      # item embeddings
     ap.add_argument('--ulr', type=float, default=1e-3)     # users, biases, scale (Adam)
@@ -129,7 +129,7 @@ def main():
     elif a.method == 'parseval':
         qopt = ParsevalAdam(Q, a.lr)
     else:
-        qopt = FastScatterAdam([Q], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))
+        qopt = FastIsotropyAdam([Q], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))
 
     def items():
         return Q / Q.norm(dim=0, keepdim=True) if a.method == 'cosine' else Q

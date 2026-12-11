@@ -11,8 +11,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 os.chdir(HERE)
-MAIN = ['scatteradam', 'radam', 'rsgd', 'penalty', 'projadam']
-NAME = {'scatteradam': r'\our{}', 'radam': 'Riemannian Adam', 'rsgd': 'Riemannian SGD', 'penalty': 'Adam with a penalty',
+MAIN = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
+NAME = {'isotropyadam': r'\our{}', 'radam': 'Riemannian Adam', 'rsgd': 'Riemannian SGD', 'penalty': 'Adam with a penalty',
         'projadam': 'Projected Adam'}
 
 
@@ -22,7 +22,7 @@ def write(name, lines):
 
 
 def ours_row(m):
-    return r'\rowcolor{oursbg} ' if m == 'scatteradam' else ''
+    return r'\rowcolor{oursbg} ' if m == 'isotropyadam' else ''
 
 
 def sci(x):
@@ -157,9 +157,9 @@ write('gen_tail.tex', grid_table(
 for w in trates:
     best = {m: max(RT[(w, m)].items(), key=lambda kv: kv[1][0]) for m in MAIN if (w, m) in RT}
     print('rare drift', w, {m: (round(v[1][0], 1), v[0]) for m, v in best.items()})
-    if (w, 'scatteradam') in RT and (w, 'radam') in RT:
-        common = sorted(set(RT[(w, 'scatteradam')]) & set(RT[(w, 'radam')]))
-        print('   matched step sizes, ScatterAdam - RAdam:', ['%g:%+.1f' % (lr, RT[(w, 'scatteradam')][lr][0] - RT[(w, 'radam')][lr][0]) for lr in common])
+    if (w, 'isotropyadam') in RT and (w, 'radam') in RT:
+        common = sorted(set(RT[(w, 'isotropyadam')]) & set(RT[(w, 'radam')]))
+        print('   matched step sizes, IsotropyAdam - RAdam:', ['%g:%+.1f' % (lr, RT[(w, 'isotropyadam')][lr][0] - RT[(w, 'radam')][lr][0]) for lr in common])
 
 # ------------------------------------------------------------------ word embeddings
 G = collections.defaultdict(list)
@@ -170,7 +170,7 @@ for f in glob.glob('results/raw/glove/*.json'):
     G[a['method']].append(D)
 GN = [('adam', 'Adam, free tables'), ('adagrad', 'AdaGrad, free tables (GloVe)'), ('oblique', 'Unit norms only'),
       ('parseval', 'Tightness only'), ('penalty', 'Adam with a penalty'), ('rsgd', 'Riemannian SGD on $\\M$'),
-      ('projadam', 'Projected Adam on $\\M$'), ('radam', 'Riemannian Adam on $\\M$'), ('scatteradam', '\\our{} on $\\M$ (ours)')]
+      ('projadam', 'Projected Adam on $\\M$'), ('radam', 'Riemannian Adam on $\\M$'), ('isotropyadam', '\\our{} on $\\M$ (ours)')]
 L = []
 sel = {}
 for m, lab in GN:
@@ -220,8 +220,8 @@ C = [('r100_linear', 'Linear head', '', 'SGD with the backbone'),
      ('r100_untf_rsgd_0.1', 'Riemannian SGD on $\\M$', '0.1', ''),
      ('r100_untf_projadam', 'Projected Adam on $\\M$', '1e-3', ''),
      ('r100_untf_radam_3e-3', 'Riemannian Adam on $\\M$', '3e-3', ''),
-     ('r100_untf_scatteradam', '\\our{} on $\\M$ (first round)', '3e-4', ''),
-     ('r100_untf_scatteradam_3e-3', '\\our{} on $\\M$ (ours)', '3e-3', '')]
+     ('r100_untf_isotropyadam', '\\our{} on $\\M$ (first round)', '3e-4', ''),
+     ('r100_untf_isotropyadam_3e-3', '\\our{} on $\\M$ (ours)', '3e-3', '')]
 res = {}
 for f, lab, lr, _ in C:
     D = json.load(open('results/raw/c100lt/%s.json' % f)); r = D['log'][-1]
@@ -235,12 +235,12 @@ for f, lab, lr, _ in C:
     peak = max(100 * x['few'] for x in json.load(open('results/raw/c100lt/%s.json' % f))['log'])
     if f == 'r100_untf_penalty_3e-3':
         body.append(r'\midrule')
-    pre = r'\rowcolor{oursbg} ' if f.startswith('r100_untf_scatteradam') else ''
+    pre = r'\rowcolor{oursbg} ' if f.startswith('r100_untf_isotropyadam') else ''
     body.append('%s%s & %s & %s & %.1f \\\\' % (pre, lab, sci(float(lr)) if lr else '---', ' & '.join(cells), peak))
 body10 = []
 for f, lab in [('r10_linear', 'Linear head'), ('r10_cosine', 'Cosine head (unit norms)'),
-               ('r10_untf_scatteradam', '\\our{} on $\\M$, step size $3\\cdot10^{-4}$'),
-               ('r10_untf_scatteradam_3e-3', '\\our{} on $\\M$, step size $3\\cdot10^{-3}$')]:
+               ('r10_untf_isotropyadam', '\\our{} on $\\M$, step size $3\\cdot10^{-4}$'),
+               ('r10_untf_isotropyadam_3e-3', '\\our{} on $\\M$, step size $3\\cdot10^{-3}$')]:
     D = json.load(open('results/raw/c100lt/%s.json' % f)); r = D['log'][-1]
     assert r['epoch'] == 2000
     body10.append('%s & & %.1f & %.1f & & %.1f & \\\\' % (lab, 100 * r['many'], 100 * r['med'], 100 * r['acc']))

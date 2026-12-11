@@ -11,7 +11,7 @@ def tex_sci(x):
 
 rows = json.load(open('results/raw/theory/cost_bench.json'))
 SIZES = [(4, 10), (16, 48), (64, 100), (64, 400)]
-M = [('scatteradam', r'\our{}'), ('radam', 'Riemannian Adam'), ('rsgd', 'Riemannian SGD'), ('projadam', 'Projected Adam'),
+M = [('isotropyadam', r'\our{}'), ('radam', 'Riemannian Adam'), ('rsgd', 'Riemannian SGD'), ('projadam', 'Projected Adam'),
      ('altadam', 'Adam with one projection round'), ('parseval', 'Tight only (Parseval)'), ('oblique', 'Unit norms only'), ('adam', 'Adam on the entries')]
 get = {(r['d'], r['N'], r['method']): r for r in rows}
 out = [r'\begin{table}[!ht]', r'\centering', r'\colortables',
@@ -29,7 +29,7 @@ for k, name in M:
             cells.append('n/a'); continue
         dev = r['tight'] + r['norm']
         cells.append('%.1f (%s)' % (r['ms'], '0' if dev < 1e-12 else tex_sci(dev)))
-    pre = r'\rowcolor{oursbg} ' if k == 'scatteradam' else ''
+    pre = r'\rowcolor{oursbg} ' if k == 'isotropyadam' else ''
     out.append(pre + name + ' & ' + ' & '.join(cells) + r' \\')
 out += [r'\bottomrule', r'\end{tabular}', r'\end{table}']
 open('out/appRes_cost.tex', 'w').write('\\subsection{Cost of One Update}\n\\label{app:res-cost}\n\n'

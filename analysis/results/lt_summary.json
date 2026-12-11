@@ -1414,7 +1414,7 @@
    "file": "mnist_step200_untf_projadam_3e-3.json"
   }
  },
- "scatteradam": {
+ "isotropyadam": {
   "label": "\\our{} on $\\M$ (ours)",
   "cifar": {
    "acc": 0.4088,
@@ -1479,7 +1479,7 @@
    "coh": 0.6665288015861459,
    "norm_ratio": 1.0000000587900857,
    "complete": true,
-   "file": "fmnist_exp100_untf_scatteradam_1e-4.json"
+   "file": "fmnist_exp100_untf_isotropyadam_1e-4.json"
   },
   "mnist_exp100": {
    "epoch": 2000,
@@ -1510,7 +1510,7 @@
    "coh": 0.6850127205303221,
    "norm_ratio": 1.000000030653482,
    "complete": true,
-   "file": "mnist_exp100_untf_scatteradam_1e-4.json"
+   "file": "mnist_exp100_untf_isotropyadam_1e-4.json"
   },
   "fmnist_step200": {
    "epoch": 2000,
@@ -1541,7 +1541,7 @@
    "coh": 0.9037267434237006,
    "norm_ratio": 1.0000000482352036,
    "complete": true,
-   "file": "fmnist_step200_untf_scatteradam_1e-3.json"
+   "file": "fmnist_step200_untf_isotropyadam_1e-3.json"
   },
   "mnist_step200": {
    "epoch": 2000,
@@ -1572,7 +1572,7 @@
    "coh": 0.8941782422134937,
    "norm_ratio": 1.0000000588636555,
    "complete": true,
-   "file": "mnist_step200_untf_scatteradam_1e-3.json"
+   "file": "mnist_step200_untf_isotropyadam_1e-3.json"
   }
  }
 }

@@ -13,9 +13,9 @@ for f in glob.glob('results/raw/teacher_tail/*.json'):
     v = 100 * np.mean([r['tail_acc'] for r in D['log'] if r['epoch'] >= a['epochs'] - 100])
     k = (a['drift'], a['method'])
     TAIL[k] = max(TAIL.get(k, -1), v)
-LT = {'scatteradam': 'r100_untf_scatteradam_3e-3', 'radam': 'r100_untf_radam_3e-3', 'rsgd': 'r100_untf_rsgd_0.1',
+LT = {'isotropyadam': 'r100_untf_isotropyadam_3e-3', 'radam': 'r100_untf_radam_3e-3', 'rsgd': 'r100_untf_rsgd_0.1',
       'penalty': 'r100_untf_penalty_3e-3', 'projadam': 'r100_untf_projadam'}
-ROWS = [('scatteradam', r'\our{} (ours)'), ('radam', 'Riemannian Adam'), ('rsgd', 'Riemannian SGD'),
+ROWS = [('isotropyadam', r'\our{} (ours)'), ('radam', 'Riemannian Adam'), ('rsgd', 'Riemannian SGD'),
         ('penalty', r'Adam with a penalty'), ('projadam', 'Projected Adam')]
 val = {}
 for m, _ in ROWS:
@@ -46,14 +46,14 @@ lines = []
 for m, name in ROWS:
     cells = [cell(m, k, sg, f) for k, sg, f in COLS]
     feas = r'\cmark' if val[m]['feas'] < 1e-5 else r'\xmark'
-    row = (r'\rowcolor{oursbg} \textbf{%s}' % name if m == 'scatteradam' else name) + ' & ' + ' & '.join(cells) + ' & ' + feas + r' \\'
+    row = (r'\rowcolor{oursbg} \textbf{%s}' % name if m == 'isotropyadam' else name) + ' & ' + ' & '.join(cells) + ' & ' + feas + r' \\'
     lines.append(row)
 
 
 def gain(k, fmt):
-    """change of ScatterAdam against Riemannian Adam: a factor for the speed columns, a relative change otherwise;
+    """change of IsotropyAdam against Riemannian Adam: a factor for the speed columns, a relative change otherwise;
     green when it is a gain of more than 3%, grey when the two are within 3%."""
-    a, b = shown('scatteradam', k, fmt), shown('radam', k, fmt)
+    a, b = shown('isotropyadam', k, fmt), shown('radam', k, fmt)
     if k == 't90':
         f = b / a
         return r'\textcolor{checkgreen}{%.1f$\times$}' % f if f > 1.03 else r'\textcolor{gray}{%.1f$\times$}' % f

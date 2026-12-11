@@ -5,14 +5,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import numpy as np
 import torch
 import torch.nn.functional as Fnn
-from scatteradam.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
+from isotropyadam.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--feats', required=True)
     ap.add_argument('--head', default='untf')            # linear | cosine | untf | parseval | fixed
-    ap.add_argument('--opt', default='scatteradam')        # scatteradam ... | adam | penalty
+    ap.add_argument('--opt', default='isotropyadam')        # isotropyadam ... | adam | penalty
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--epochs', type=int, default=2000)
     ap.add_argument('--bs', type=int, default=512)

@@ -1,13 +1,13 @@
 import sys, os, time, torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))  # use the package without installing it
-from scatteradam.core import *
+from isotropyadam.core import *
 dev = 'cuda'
 for dt in [torch.float32, torch.float64]:
     for N in [100, 1682]:
         d = 64
         P = torch.nn.Parameter(random_untf(d, N).float().to(dev))
-        opt = FastScatterAdam([P], lr=1e-3, method='scatteradam', dtype=dt)
+        opt = FastIsotropyAdam([P], lr=1e-3, method='isotropyadam', dtype=dt)
         for _ in range(5):
             P.grad = torch.randn(d, N, device=dev); opt.step()
         torch.cuda.synchronize(); t = time.time()

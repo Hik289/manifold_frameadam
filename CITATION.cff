@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: If you use this repository, please cite it using the metadata below.
-title: 'ScatterAdam: Adaptive Optimization of Unit-Norm Weights with Isotropic Scatter'
+title: 'IsotropyAdam: Adaptive Optimization of Unit-Norm Weights in Isotropic Position'
 type: software
 authors:
-- name: The ScatterAdam authors
+- name: The IsotropyAdam authors
 repository-code: https://github.com/Hik289/manifold_frameadam
 license: MIT
 version: 1.0.0

@@ -10,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from scatteradam.core import FrameOptimizer, FastScatterAdam, LeanScatterAdam, design_frame, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
+from isotropyadam.core import FrameOptimizer, FastIsotropyAdam, LeanIsotropyAdam, design_frame, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
 from run_erasure import load
 
 
@@ -54,7 +54,7 @@ def main():
     ap.add_argument('--h2', type=int, default=256)
     ap.add_argument('--wd', type=float, default=0.0)
     ap.add_argument('--head', default='untf')   # linear | cosine | parseval | fixed | untf
-    ap.add_argument('--hopt', default='scatteradam')
+    ap.add_argument('--hopt', default='isotropyadam')
     ap.add_argument('--hlr', type=float, default=1e-3)
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--epochs', type=int, default=2000)
@@ -116,8 +116,8 @@ def main():
     if frame is not None and a.head not in ('fixed', 'designed'):
         if a.hopt in ('adam', 'penalty'):
             opts.append(torch.optim.Adam([frame], lr=a.hlr))
-        elif a.head == 'untf' and a.hopt in ('scatteradam', 'radam', 'rsgd', 'projadam'):
-            opts.append(LeanScatterAdam([frame], lr=a.hlr, method=a.hopt))
+        elif a.head == 'untf' and a.hopt in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
+            opts.append(LeanIsotropyAdam([frame], lr=a.hlr, method=a.hopt))
         else:
             method = {'cosine': 'oblique', 'parseval': 'parseval'}.get(a.head, a.hopt)
             opts.append(FrameOptimizer([frame], lr=a.hlr, method=method))

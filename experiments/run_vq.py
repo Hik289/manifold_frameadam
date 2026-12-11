@@ -15,7 +15,7 @@ the same encoder, decoder and losses and differs only in the geometry of the cod
   projadam   unit-norm tight frame; Adam step on the entries, then the radial isotropic retraction
   radam      unit-norm tight frame; Riemannian Adam with one scalar second moment
   rsgd       unit-norm tight frame; Riemannian SGD with heavy-ball momentum
-  scatteradam  unit-norm tight frame; ScatterAdam (ours)
+  isotropyadam  unit-norm tight frame; IsotropyAdam (ours)
 
 For all methods except euclid/ema/ema_reset the encodings are normalized to unit length and the code with the
 largest inner product is selected.
@@ -27,10 +27,10 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from scatteradam.core import FastScatterAdam, random_untf, penalty, coherence, frame_gap
+from isotropyadam.core import FastIsotropyAdam, random_untf, penalty, coherence, frame_gap
 from run_erasure import load
 
-UNTF_OPT = ('scatteradam', 'radam', 'rsgd', 'projadam')
+UNTF_OPT = ('isotropyadam', 'radam', 'rsgd', 'projadam')
 NORMALIZED = ('cosine', 'oblique', 'parseval', 'fixed', 'penalty') + UNTF_OPT
 
 
@@ -221,7 +221,7 @@ def evaluate(enc, dec, q, X, bs=1000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='fmnist')
-    ap.add_argument('--method', default='scatteradam')
+    ap.add_argument('--method', default='isotropyadam')
     ap.add_argument('--d', type=int, default=16)
     ap.add_argument('--K', type=int, default=256)
     ap.add_argument('--ch', type=int, default=64)
@@ -264,7 +264,7 @@ def main():
     elif a.method == 'parseval':
         copt = ParsevalAdam(q.C, a.clr)
     elif a.method in UNTF_OPT:
-        copt = FastScatterAdam([q.C], lr=a.clr, method=a.method, dtype=getattr(torch, a.fdtype))
+        copt = FastIsotropyAdam([q.C], lr=a.clr, method=a.method, dtype=getattr(torch, a.fdtype))
     groups = [(g, g['lr']) for g in opt.param_groups] + ([(g, g['lr']) for g in copt.param_groups] if copt else [])
     n = Xtr.shape[0]
     spe = math.ceil(n / a.bs)

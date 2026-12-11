@@ -12,8 +12,8 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from style import setup, FULL, COLOR, NAME, panel_label
 setup()
-METHODS = ['scatteradam', 'radam', 'rsgd', 'penalty', 'projadam']
-OURS = 'scatteradam'
+METHODS = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
+OURS = 'isotropyadam'
 
 
 def style_of(m):
@@ -22,7 +22,7 @@ def style_of(m):
 
 # ---------------------------------------------------------------- planted head (stationary)
 runs = {}
-for f in glob.glob('results/raw/teacher_sweep/t_*.json'):
+for f in sorted(glob.glob('results/raw/teacher_sweep/t_*.json')):
     D = json.load(open(f)); a = D['args']
     if D['log'] and D['log'][-1]['epoch'] == a['epochs']:
         runs[(a['K'], int(a['imb']), a['method'], a['lr'])] = D
@@ -54,7 +54,7 @@ for m in METHODS:
 
 # ---------------------------------------------------------------- drifting planted head
 drift = {}
-for f in glob.glob('results/raw/teacher_drift/*.json'):
+for f in sorted(glob.glob('results/raw/teacher_drift/*.json')):
     D = json.load(open(f)); a = D['args']
     last = [r for r in D['log'] if r['epoch'] >= 1900]
     if not last or D['log'][-1]['epoch'] != a['epochs']:
@@ -69,7 +69,7 @@ for (w, m), v in drift.items():
 
 # ---------------------------------------------------------------- word embeddings
 glove = {}
-for f in glob.glob('results/raw/glove/*.json'):
+for f in sorted(glob.glob('results/raw/glove/*.json')):
     D = json.load(open(f)); a = D['args']
     if D['log'][-1]['epoch'] != a['epochs']:
         continue

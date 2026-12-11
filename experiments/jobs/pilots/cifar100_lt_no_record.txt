@@ -1,2 +1,2 @@
-train_e2e.py --imb 100 --head untf --hopt scatteradam --hlr 1e-2 --init designed --fast 1 --out ../runs/c100lt/r100_untf_scatteradam_1e-2.json
+train_e2e.py --imb 100 --head untf --hopt isotropyadam --hlr 1e-2 --init designed --fast 1 --out ../runs/c100lt/r100_untf_isotropyadam_1e-2.json
 train_e2e.py --imb 10 --head untf --hopt projadam --hlr 1e-3 --init designed --fast 1 --out ../runs/c100lt/r10_untf_projadam.json

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))  # use the package without installing it
 import numpy as np
 import torch
-from scatteradam.core import *
+from isotropyadam.core import *
 
 dt = torch.float64
 torch.set_num_threads(2)

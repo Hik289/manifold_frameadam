@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from style import setup, FULL, COLOR, NAME, panel_label
 setup()
-METHODS = ['scatteradam', 'radam', 'rsgd', 'penalty', 'projadam']
+METHODS = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
 G = collections.defaultdict(list)
 for f in glob.glob('results/raw/glove/*.json'):
     D = json.load(open(f)); a = D['args']
@@ -18,7 +18,7 @@ SEL = {m: max(Ds, key=lambda D: D['log'][-1]['dev']) for m, Ds in G.items()}
 
 
 def st(m):
-    return dict(color=COLOR[m], lw=1.8 if m == 'scatteradam' else 1.0, zorder=4 if m == 'scatteradam' else 2)
+    return dict(color=COLOR[m], lw=1.8 if m == 'isotropyadam' else 1.0, zorder=4 if m == 'isotropyadam' else 2)
 
 
 fig, axes = plt.subplots(1, 3, figsize=(FULL, 1.85))
@@ -55,7 +55,7 @@ ax.legend([Line2D([], [], color='#555555', ls=':', marker='o', mfc='white', ms=2
            Line2D([], [], color='#555555', ls='-', marker='o', ms=3.0, lw=1.0)], ['epoch 20', 'epoch 2000'],
           loc='lower left', fontsize=6.0, handlelength=1.8)
 panel_label(ax, '(c) distance moved by frequency')
-handles = [Line2D([], [], color=COLOR[m], lw=1.8 if m == 'scatteradam' else 1.1) for m in METHODS] + \
+handles = [Line2D([], [], color=COLOR[m], lw=1.8 if m == 'isotropyadam' else 1.1) for m in METHODS] + \
           [Line2D([], [], color='#9a9a9a', lw=0.9, ls='--')]
 fig.legend(handles, [NAME[m] for m in METHODS] + ['Adam, free tables'], loc='upper center', ncol=6,
            bbox_to_anchor=(0.5, 1.08), handlelength=1.8, columnspacing=1.2, fontsize=7)

@@ -13,13 +13,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))  # use the package without installing it
 import numpy as np
 import torch
-from scatteradam.core import FastScatterAdam, random_untf, penalty
+from isotropyadam.core import FastIsotropyAdam, random_untf, penalty
 from run_vq import ObliqueAdam, ParsevalAdam
 
 WS = os.environ.get('WORDSIM', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'wordsim'))
 DEV = ['EN-MTurk-287', 'EN-RG-65', 'EN-MC-30', 'EN-YP-130', 'EN-VERB-143']
 TEST = ['EN-WS-353-ALL', 'EN-SIMLEX-999', 'EN-MEN-TR-3k', 'EN-RW-STANFORD', 'EN-MTurk-771', 'EN-SimVerb-3500']
-UNTF_OPT = ('scatteradam', 'radam', 'rsgd', 'projadam')
+UNTF_OPT = ('isotropyadam', 'radam', 'rsgd', 'projadam')
 
 
 def spearman(a, b):
@@ -105,7 +105,7 @@ def abtt(E, D=2):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'text8', 'cooc_m10_w8.npz'))
-    ap.add_argument('--method', default='scatteradam')
+    ap.add_argument('--method', default='isotropyadam')
     ap.add_argument('--d', type=int, default=64)
     ap.add_argument('--lr', type=float, default=3e-3)       # tables
     ap.add_argument('--blr', type=float, default=1e-2)      # biases and scale (Adam; AdaGrad for 'adagrad')
@@ -165,7 +165,7 @@ def main():
         elif a.method == 'parseval':
             topt = [ParsevalAdam(W, a.lr), ParsevalAdam(C, a.lr)]
         else:
-            topt = [FastScatterAdam([W, C], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))]
+            topt = [FastIsotropyAdam([W, C], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))]
     groups = [(g, g['lr']) for o in [opt] + topt for g in o.param_groups]
     nblk = math.ceil(nnz / a.chunk); per = max(1, a.bs // a.chunk)
     spe = math.ceil(nblk / per); total = a.epochs * spe

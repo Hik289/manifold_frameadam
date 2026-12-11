@@ -1,5 +1,5 @@
 {
- "scatteradam_naive": {
+ "isotropyadam_naive": {
   "best": 25,
   "etf": 5,
   "mean": 0.0745803630335019,

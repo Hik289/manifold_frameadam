@@ -15,7 +15,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
 from cifar_lt import load_cifar, long_tail_indices, GPUData, ResNet32
-from scatteradam.core import FrameOptimizer, FastScatterAdam, LeanScatterAdam, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
+from isotropyadam.core import FrameOptimizer, FastIsotropyAdam, LeanIsotropyAdam, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
 
 
 class Head(nn.Module):
@@ -59,7 +59,7 @@ def main():
     ap.add_argument('--wd', type=float, default=5e-4)
     ap.add_argument('--bs', type=int, default=128)
     ap.add_argument('--head', default='untf')
-    ap.add_argument('--hopt', default='scatteradam')      # scatteradam | radam | rsgd | projadam | altadam | penalty | adam | oblique | parseval
+    ap.add_argument('--hopt', default='isotropyadam')      # isotropyadam | radam | rsgd | projadam | altadam | penalty | adam | oblique | parseval
     ap.add_argument('--hlr', type=float, default=1e-3)
     ap.add_argument('--lam', type=float, default=1.0)
     ap.add_argument('--init', default='random')
@@ -90,11 +90,11 @@ def main():
         if a.head not in ('fixed', 'designed'):
             if a.hopt in ('adam', 'penalty'):
                 hopts.append(torch.optim.Adam([head.frame], lr=a.hlr))
-            elif a.head == 'untf' and a.hopt in ('scatteradam', 'radam', 'rsgd', 'projadam'):
+            elif a.head == 'untf' and a.hopt in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
                 if a.fast:   # GPU path (dense frame-Laplacian solves, fixed Newton steps), float64
-                    hopts.append(FastScatterAdam([head.frame], lr=a.hlr, method=a.hopt, dtype=torch.float64))
+                    hopts.append(FastIsotropyAdam([head.frame], lr=a.hlr, method=a.hopt, dtype=torch.float64))
                 else:
-                    hopts.append(LeanScatterAdam([head.frame], lr=a.hlr, method=a.hopt))
+                    hopts.append(LeanIsotropyAdam([head.frame], lr=a.hlr, method=a.hopt))
             else:
                 method = {'cosine': 'oblique', 'parseval': 'parseval'}.get(a.head, a.hopt)
                 hopts.append(FrameOptimizer([head.frame], lr=a.hlr, method=method))

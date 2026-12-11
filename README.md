@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>ScatterAdam: Adaptive Optimization of Unit-Norm Weights with Isotropic Scatter</h1>
+  <h1>IsotropyAdam: Adaptive Optimization of Unit-Norm Weights in Isotropic Position</h1>
   <p>
     <a href="#-installation"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white"></a>
     <a href="#-installation"><img alt="PyTorch 2.1+" src="https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C?logo=pytorch&logoColor=white"></a>
@@ -7,7 +7,7 @@
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green.svg"></a>
     <a href="#-reproducing-the-experiments"><img alt="Runs: 2000 epochs" src="https://img.shields.io/badge/Runs-2000%20epochs-6f42c1.svg"></a>
   </p>
-  <p>Official code for <b>ScatterAdam</b>, an Adam-type optimizer for weight matrices whose columns have unit norm<br>and whose scatter matrix is isotropic.</p>
+  <p>Official code for <b>IsotropyAdam</b>, an Adam-type optimizer for weight matrices whose columns have unit norm<br>and whose scatter matrix is isotropic.</p>
   <p>
     <a href="#-method"><img alt="Method" src="https://img.shields.io/badge/Method-7d4cc6?style=for-the-badge"></a>
     <a href="#-theory-at-a-glance"><img alt="Theory" src="https://img.shields.io/badge/Theory-e5862b?style=for-the-badge"></a>
@@ -20,20 +20,20 @@
 
 > A classifier head trained on long-tailed data gives large norms to frequent classes and lets rare classes drift
 > together. Weights with **unit-norm columns** and an **isotropic scatter matrix** $`FF^\top=\alpha I`$, the unit-norm
-> tight frames of harmonic analysis, rule out both failures. ScatterAdam trains such weights with Adam's adaptive
+> tight frames of harmonic analysis, rule out both failures. IsotropyAdam trains such weights with Adam's adaptive
 > steps and keeps them exactly on the constraint set.
 
 <p align="center">
-  <img src="assets/scatteradam_overview.png" width="100%" alt="One ScatterAdam update: balanced frame, Euclidean gradient, tangent projection by one Laplacian solve, one moment per column, and a retraction by Tyler's M-estimator; below, the frame graph and its gap, the speed of rare classes, and the angle between the two constraints">
+  <img src="assets/isotropyadam_overview.png" width="100%" alt="One IsotropyAdam update: balanced frame, Euclidean gradient, tangent projection by one Laplacian solve, one moment per column, and a retraction by Tyler's M-estimator; below, the frame graph and its gap, the speed of rare classes, and the angle between the two constraints">
 </p>
-<p align="center"><i><b>Figure 1.</b> One ScatterAdam update of a weight matrix F. Top: the five steps of the update. Bottom: the three properties of the constraint set that the analysis uses; each green arrow points to the step that the property governs.</i></p>
+<p align="center"><i><b>Figure 1.</b> One IsotropyAdam update of a weight matrix F. Top: the five steps of the update. Bottom: the three properties of the constraint set that the analysis uses; each green arrow points to the step that the property governs.</i></p>
 
 ## 📌 At a Glance
 
 | | |
 | :-- | :-- |
 | **Problem** | Train a weight matrix $`F=[f_1,\dots,f_N]\in\mathbb R^{d\times N}`$ with $`\lVert f_i\rVert=1`$ and $`FF^\top=(N/d)\,I_d`$ as fast as Adam trains an unconstrained one. |
-| **Method** | `ScatterAdam`: tangent projection by one frame-Laplacian solve, transported momentum, one second moment per column, and a retraction by Tyler's M-estimator of scatter in 3 to 5 Newton steps. |
+| **Method** | `IsotropyAdam`: tangent projection by one frame-Laplacian solve, transported momentum, one second moment per column, and a retraction by Tyler's M-estimator of scatter in 3 to 5 Newton steps. |
 | **Key quantity** | The frame gap $`\gamma(F)`$, the spectral gap of the graph on the columns with edge weights $`\langle f_i,f_j\rangle^2`$. It decides smoothness, conditioning, curvature and the speed of every solver. |
 | **What is included** | The installable package, 18 experiment scripts with the job list of every run, the logged results of all runs, the scripts that turn them into the figures and tables of the paper, and tests. |
 | **Fast check** | `python -m pytest tests -q` and `python examples/quickstart.py` (CPU, under a minute). |
@@ -41,7 +41,7 @@
 
 ## 🧩 Method
 
-**The constraint set.** For $`N\ge d`$ and $`\alpha=N/d`$, ScatterAdam keeps every weight matrix on
+**The constraint set.** For $`N\ge d`$ and $`\alpha=N/d`$, IsotropyAdam keeps every weight matrix on
 
 ```math
 \mathcal M=\bigl\{F\in\mathbb R^{d\times N}:\ \lVert f_i\rVert=1\ \ (i=1,\dots,N),\ \ FF^\top=\alpha I_d\bigr\}.
@@ -81,10 +81,10 @@ Q=\alpha\Bigl(\sum_{i=1}^N\frac{x_ix_i^\top}{x_i^\top Qx_i}\Bigr)^{-1},\qquad \m
 ```
 
 The fixed-point iteration contracts only at the rate $`1-\gamma(F)/\alpha`$, as slowly as alternating projections.
-ScatterAdam applies Newton's method instead; its linear system uses the same operator as the tangent projection, and 3 to 5
+IsotropyAdam applies Newton's method instead; its linear system uses the same operator as the tangent projection, and 3 to 5
 steps reach machine precision.
 
-| | Projected Adam (Adam on the entries, then retraction) | Riemannian Adam on $`\mathcal M`$ | **ScatterAdam** |
+| | Projected Adam (Adam on the entries, then retraction) | Riemannian Adam on $`\mathcal M`$ | **IsotropyAdam** |
 | :-- | :-- | :-- | :-- |
 | Second moment | one per entry | one scalar | **one per column** |
 | Step is a descent direction on $`\mathcal M`$ | not always | yes | **yes** |
@@ -113,20 +113,20 @@ numerically. Here $`\gamma=\gamma(F)`$ is the frame gap and $`\alpha=N/d`$.
 ## 📊 Results
 
 Every run lasts 2000 epochs, and all optimizers on $`\mathcal M`$ share the model, the data order and the budget.
-ScatterAdam is compared with the methods that keep the weights on $`\mathcal M`$ or near it: Riemannian Adam (one scalar
+IsotropyAdam is compared with the methods that keep the weights on $`\mathcal M`$ or near it: Riemannian Adam (one scalar
 second moment), Riemannian SGD with momentum, Adam with a penalty on the constraints, and Adam on the entries followed by
 the retraction (projected Adam).
 
-<p align="center"><b>Table 1.</b> Five optimizers for weights on M. Bold: best in the column; the last row compares ScatterAdam with Riemannian Adam.</p>
+<p align="center"><b>Table 1.</b> Five optimizers for weights on M. Bold: best in the column; the last row compares IsotropyAdam with Riemannian Adam.</p>
 
 | Optimizer on $`\mathcal M`$ | Planted head: rare classes at epoch 20 ↑ | epochs to 90% ↓ | final ↑ | Rare classes drift, $`\omega=0.03`$ ↑ | $`\omega=0.1`$ ↑ | Word vectors: epoch 20 ↑ | final ↑ | CIFAR-100-LT: all ↑ | few ↑ | On $`\mathcal M`$ |
 | :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **ScatterAdam (ours)** | **47.6** | **40** | 76.2 | **55.8** | **62.9** | **20.4** | 30.9 | 40.88 | 10.07 | ✅ |
+| **IsotropyAdam (ours)** | **47.6** | **40** | 76.2 | **55.8** | **62.9** | **20.4** | 30.9 | 40.88 | 10.07 | ✅ |
 | Riemannian Adam | 11.0 | 60 | 76.1 | 54.6 | 62.0 | 17.1 | 31.0 | 40.85 | 10.07 | ✅ |
 | Riemannian SGD | 1.1 | 480 | **77.8** | 51.8 | 57.8 | 18.7 | 31.6 | **41.26** | 9.67 | ✅ |
 | Adam with a penalty | 7.4 | 80 | 77.3 | 47.5 | 24.2 | 18.0 | 30.4 | 40.42 | 9.53 | ❌ |
 | Projected Adam | 20.8 | >2000 | 56.2 | 43.3 | 47.6 | 14.9 | **31.7** | 41.16 | **10.70** | ✅ |
-| *ScatterAdam vs. Riemannian Adam* | *4.3×* | *1.5×* | *+0.1%* | *+2.2%* | *+1.5%* | *+19.3%* | *−0.3%* | *+0.1%* | *0.0%* | |
+| *IsotropyAdam vs. Riemannian Adam* | *4.3×* | *1.5×* | *+0.1%* | *+2.2%* | *+1.5%* | *+19.3%* | *−0.3%* | *+0.1%* | *0.0%* | |
 
 *Columns.* **Planted head**: $`K=48`$ classes in $`d=16`$ dimensions with imbalance ratio 1000; test accuracy (%) on
 the twelve rarest classes. **Rare classes drift**: the inputs of the twelve rarest classes rotate by $`\omega`$ radians per
@@ -135,7 +135,7 @@ epoch; rare-class accuracy over the last 100 epochs. **Word vectors**: GloVe on 
 accuracy on all classes and on the few-shot classes.
 
 **Where the gain is.** One second moment per column makes the early steps of rare classes as long as those of frequent
-classes. ScatterAdam reaches 47.6% rare-class accuracy after 20 epochs, 4.3 times the accuracy of Riemannian Adam, which
+classes. IsotropyAdam reaches 47.6% rare-class accuracy after 20 epochs, 4.3 times the accuracy of Riemannian Adam, which
 differs from it only in the second moment, and in the first 20 epochs rare word vectors move almost as far as frequent
 ones, while with one scalar second moment they move about four times less.
 After 2000 epochs all methods that stay on $`\mathcal M`$ reach about the same accuracy; projected Adam never reaches
@@ -147,7 +147,7 @@ After 2000 epochs all methods that stay on $`\mathcal M`$ reach about the same a
 <p align="center"><i><b>Figure 2.</b> (a) Rare-class accuracy of the planted head over training. (b) Epochs to 90% of the best final accuracy against the redundancy N/d. (c) Rare-class accuracy when the input space rotates. (d) Distance moved by word vectors after 20 epochs against their frequency rank.</i></p>
 
 **Long-tailed classification.** On CIFAR-100-LT and on long-tailed Fashion-MNIST, a head on $`\mathcal M`$ trained with
-ScatterAdam raises the accuracy of the rarest classes over a linear head by 5 to 6 points and stays within 1.5 points of
+IsotropyAdam raises the accuracy of the rarest classes over a linear head by 5 to 6 points and stays within 1.5 points of
 a cosine head, which keeps only the unit norms ([`analysis/out/lt_table.tex`](analysis) after `run_all.sh`).
 
 <p align="center">
@@ -157,7 +157,7 @@ a cosine head, which keeps only the unit norms ([`analysis/out/lt_table.tex`](an
 
 ## 💻 Installation
 
-ScatterAdam needs Python 3.10 or newer and PyTorch 2.1 or newer.
+IsotropyAdam needs Python 3.10 or newer and PyTorch 2.1 or newer.
 
 ```bash
 git clone https://github.com/Hik289/manifold_frameadam.git
@@ -177,19 +177,19 @@ python -m pip install -e ".[experiments]"
 
 ## 🚀 Quick Start
 
-`ScatterAdam` is a `torch.optim.Optimizer` for parameters of shape `(d, N)` with `N >= d` that start on
+`IsotropyAdam` is a `torch.optim.Optimizer` for parameters of shape `(d, N)` with `N >= d` that start on
 $`\mathcal M`$; `random_untf` and `design_frame` give such starting points. Give the other parameters to any optimizer.
 
 ```python
 import torch
-from scatteradam import ScatterAdam, random_untf, feasibility
+from isotropyadam import IsotropyAdam, random_untf, feasibility
 
 d, K = 64, 100                                             # feature dimension and number of classes
 backbone = torch.nn.Sequential(torch.nn.Linear(512, d), torch.nn.ReLU())
 head = torch.nn.Parameter(random_untf(d, K).float())       # unit-norm columns, head @ head.T = (K/d) I
 
 opt_backbone = torch.optim.SGD(backbone.parameters(), lr=0.1, momentum=0.9)
-opt_head = ScatterAdam([head], lr=1e-3)
+opt_head = IsotropyAdam([head], lr=1e-3)
 
 x, y = torch.randn(256, 512), torch.randint(0, K, (256,))
 for step in range(100):
@@ -202,7 +202,7 @@ for step in range(100):
 print(feasibility(head.detach().double()))                # (||F F^T - alpha I||, max | ||f_i|| - 1 |), both ~1e-7
 ```
 
-A small CPU demo compares ScatterAdam with Riemannian Adam on a planted long-tailed head:
+A small CPU demo compares IsotropyAdam with Riemannian Adam on a planted long-tailed head:
 
 ```bash
 python examples/quickstart.py
@@ -214,10 +214,10 @@ python examples/quickstart.py
 
 | Name | What it is |
 | :-- | :-- |
-| `ScatterAdam(params, lr, betas, eps)` | ScatterAdam as used in the experiments: float64 on the CPU, one factorization of $`L_F`$ per step, Newton retraction to about $`10^{-12}`$ |
-| `FastScatterAdam(params, ..., newton_iters=3)` | the same update on the parameter's device with a fixed number of Newton steps (used on GPUs) |
-| `LeanScatterAdam(params, ..., method=...)` | the implementation behind `ScatterAdam`; `method` is `"scatteradam"`, `"radam"`, `"rsgd"` or `"projadam"` |
-| `FrameOptimizer(params, ..., method=...)` | all baselines on and near $`\mathcal M`$: `"radam"`, `"radam_notransport"`, `"rsgd"`, `"projadam"`, `"altadam"`, `"oblique"`, `"parseval"`, and the weighted-projection variant `"scatteradam"` |
+| `IsotropyAdam(params, lr, betas, eps)` | IsotropyAdam as used in the experiments: float64 on the CPU, one factorization of $`L_F`$ per step, Newton retraction to about $`10^{-12}`$ |
+| `FastIsotropyAdam(params, ..., newton_iters=3)` | the same update on the parameter's device with a fixed number of Newton steps (used on GPUs) |
+| `LeanIsotropyAdam(params, ..., method=...)` | the implementation behind `IsotropyAdam`; `method` is `"isotropyadam"`, `"radam"`, `"rsgd"` or `"projadam"` |
+| `FrameOptimizer(params, ..., method=...)` | all baselines on and near $`\mathcal M`$: `"radam"`, `"radam_notransport"`, `"rsgd"`, `"projadam"`, `"altadam"`, `"oblique"`, `"parseval"`, and the weighted-projection variant `"isotropyadam"` |
 | `proj(F, Z)`, `proj_w(F, Z, w)` | orthogonal projection onto the tangent space, and its version for the metric weighted by `w` |
 | `tyler_retract(G)`, `tyler_retract_newton(G)` | the retraction by Tyler's M-estimator, by fixed-point and by Newton steps |
 | `frame_gap(F)`, `feasibility(F)`, `coherence(F)` | the frame gap $`\gamma(F)`$, the constraint violations, and the largest $`\lvert\langle f_i,f_j\rangle\rvert`$ |
@@ -277,15 +277,15 @@ python -m pytest tests -q
 
 The tests check that random and harmonic frames lie on $`\mathcal M`$; that the projection is tangent, idempotent and
 orthogonal; that the retraction returns to $`\mathcal M`$ and agrees with the tangent step to first order; that the
-Newton retraction reaches the same fixed point; that the ScatterAdam direction is a descent direction; and that every
+Newton retraction reaches the same fixed point; that the IsotropyAdam direction is a descent direction; and that every
 optimizer keeps its iterates on $`\mathcal M`$ while the loss decreases.
 
 ## 📁 Repository Structure
 
 ```text
 .
-├── src/scatteradam/            # the package: geometry of M and the optimizers
-│   ├── __init__.py             #   ScatterAdam and the public API
+├── src/isotropyadam/            # the package: geometry of M and the optimizers
+│   ├── __init__.py             #   IsotropyAdam and the public API
 │   └── core.py                 #   projections, Tyler retraction, frame gap, all optimizers on M
 ├── experiments/                # one script per experiment family
 │   ├── run_teacher.py          #   planted head, drifting inputs, drifting rare classes
@@ -324,8 +324,8 @@ optimizer keeps its iterates on $`\mathcal M`$ while the loss decreases.
 ## 📝 Citation
 
 ```bibtex
-@misc{scatteradam2027,
-  title  = {ScatterAdam: Adaptive Optimization of Unit-Norm Weights with Isotropic Scatter},
+@misc{isotropyadam2027,
+  title  = {IsotropyAdam: Adaptive Optimization of Unit-Norm Weights in Isotropic Position},
   author = {Anonymous},
   year   = {2027},
   note   = {Under review}

@@ -6,8 +6,8 @@ run_glove.py --epochs 200 --eval_every 20 --method oblique --lr 3e-3 --out ../ru
 run_glove.py --epochs 200 --eval_every 20 --method oblique --lr 1e-2 --out ../runs/glove_pilot/oblique_1e-2.json
 run_glove.py --epochs 200 --eval_every 20 --method parseval --lr 3e-3 --out ../runs/glove_pilot/parseval_3e-3.json
 run_glove.py --epochs 200 --eval_every 20 --method parseval --lr 1e-2 --out ../runs/glove_pilot/parseval_1e-2.json
-run_glove.py --epochs 200 --eval_every 20 --method scatteradam --lr 3e-3 --out ../runs/glove_pilot/scatteradam_3e-3.json
-run_glove.py --epochs 200 --eval_every 20 --method scatteradam --lr 1e-2 --out ../runs/glove_pilot/scatteradam_1e-2.json
+run_glove.py --epochs 200 --eval_every 20 --method isotropyadam --lr 3e-3 --out ../runs/glove_pilot/isotropyadam_3e-3.json
+run_glove.py --epochs 200 --eval_every 20 --method isotropyadam --lr 1e-2 --out ../runs/glove_pilot/isotropyadam_1e-2.json
 run_glove.py --epochs 200 --eval_every 20 --method radam --lr 3e-3 --out ../runs/glove_pilot/radam_3e-3.json
 run_glove.py --epochs 200 --eval_every 20 --method radam --lr 1e-2 --out ../runs/glove_pilot/radam_1e-2.json
 run_glove.py --epochs 200 --eval_every 20 --method penalty --lr 3e-3 --lam 1 --out ../runs/glove_pilot/penalty_lam1.json

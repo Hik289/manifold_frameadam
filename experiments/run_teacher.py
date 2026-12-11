@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import numpy as np
 import torch
 import torch.nn.functional as Fnn
-from scatteradam.core import FrameOptimizer, FastScatterAdam, LeanScatterAdam, random_untf, feasibility, penalty, coherence, tyler_retract_newton
+from isotropyadam.core import FrameOptimizer, FastIsotropyAdam, LeanIsotropyAdam, random_untf, feasibility, penalty, coherence, tyler_retract_newton
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
     ap.add_argument('--imb', type=float, default=100)
     ap.add_argument('--nmax', type=int, default=500)
     ap.add_argument('--noise', type=float, default=0.6)
-    ap.add_argument('--method', default='scatteradam')
+    ap.add_argument('--method', default='isotropyadam')
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--epochs', type=int, default=2000)
     ap.add_argument('--bs', type=int, default=256)
@@ -63,10 +63,10 @@ def main():
     Fp = torch.nn.Parameter(F0.float().clone())
     if a.method in ('penalty', 'adam'):
         opt = torch.optim.Adam([Fp], lr=a.lr)
-    elif a.method in ('scatteradam', 'radam', 'rsgd', 'projadam'):
-        opt = LeanScatterAdam([Fp], lr=a.lr, method=a.method)
-    elif a.method == 'scatteradam_w':   # metric-consistent variant: weighted projection of the scaled momentum
-        opt = FrameOptimizer([Fp], lr=a.lr, method='scatteradam')
+    elif a.method in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
+        opt = LeanIsotropyAdam([Fp], lr=a.lr, method=a.method)
+    elif a.method == 'isotropyadam_w':   # metric-consistent variant: weighted projection of the scaled momentum
+        opt = FrameOptimizer([Fp], lr=a.lr, method='isotropyadam')
     else:
         opt = FrameOptimizer([Fp], lr=a.lr, method=a.method)
     n = len(Ytr)
