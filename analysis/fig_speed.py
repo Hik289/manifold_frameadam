@@ -12,8 +12,8 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from style import setup, FULL, COLOR, NAME, panel_label
 setup()
-METHODS = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
-OURS = 'isotropyadam'
+METHODS = ['poise', 'radam', 'rsgd', 'penalty', 'projadam']
+OURS = 'poise'
 
 
 def style_of(m):

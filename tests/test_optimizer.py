@@ -31,7 +31,7 @@ def test_poise_stays_on_the_set_and_descends():
     assert losses[-1] < losses[0]
 
 
-@pytest.mark.parametrize("method", ["poise", "isotropyadam", "radam", "rsgd", "projadam"])
+@pytest.mark.parametrize("method", ["poise", "radam", "rsgd", "projadam"])
 def test_every_method_on_the_set_is_feasible(method):
     for opt_cls in (LeanPOISE, FrameOptimizer):
         F, target = _problem(k=1)
@@ -47,9 +47,3 @@ def test_fast_variant_in_float32():
     tight, norms = feasibility(F.detach().double())
     assert tight < 1e-3 and norms < 1e-3
     assert losses[-1] < losses[0]
-
-
-def test_working_name_selects_poise():
-    from poise import canonical_method
-    assert canonical_method("isotropyadam") == "poise"
-    assert canonical_method("radam") == "radam"

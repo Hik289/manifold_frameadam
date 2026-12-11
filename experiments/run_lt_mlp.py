@@ -54,7 +54,7 @@ def main():
     ap.add_argument('--h2', type=int, default=256)
     ap.add_argument('--wd', type=float, default=0.0)
     ap.add_argument('--head', default='untf')   # linear | cosine | parseval | fixed | untf
-    ap.add_argument('--hopt', default='isotropyadam')
+    ap.add_argument('--hopt', default='poise')
     ap.add_argument('--hlr', type=float, default=1e-3)
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--epochs', type=int, default=2000)
@@ -116,7 +116,7 @@ def main():
     if frame is not None and a.head not in ('fixed', 'designed'):
         if a.hopt in ('adam', 'penalty'):
             opts.append(torch.optim.Adam([frame], lr=a.hlr))
-        elif a.head == 'untf' and a.hopt in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
+        elif a.head == 'untf' and a.hopt in ('poise', 'radam', 'rsgd', 'projadam'):
             opts.append(LeanPOISE([frame], lr=a.hlr, method=a.hopt))
         else:
             method = {'cosine': 'oblique', 'parseval': 'parseval'}.get(a.head, a.hopt)

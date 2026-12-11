@@ -25,7 +25,7 @@ for f in glob.glob(f'{R}/teacher_sweep/t_*.json'):
     D = json.load(open(f)); a = D['args']
     if D['log'] and D['log'][-1]['epoch'] == a['epochs']:
         runs[(a['K'], int(a['imb']), a['method'], a['lr'])] = D['log']
-MAIN = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
+MAIN = ['poise', 'radam', 'rsgd', 'penalty', 'projadam']
 LR = 0.01
 
 
@@ -37,7 +37,7 @@ def t90(L, b):
     return next((r['epoch'] for r in L if r['tail_acc'] >= 0.9 * b), None)
 
 
-check('teacher K=48 rho=1000 POISE rare acc at epoch 20 (%)', 100 * at(runs[(48, 1000, 'isotropyadam', LR)], 20), 47.6, 0.05)
+check('teacher K=48 rho=1000 POISE rare acc at epoch 20 (%)', 100 * at(runs[(48, 1000, 'poise', LR)], 20), 47.6, 0.05)
 check('teacher K=48 rho=1000 scalar R-Adam at epoch 20 (%)', 100 * at(runs[(48, 1000, 'radam', LR)], 20), 11.0, 0.05)
 check('teacher K=48 rho=1000 R-SGD at epoch 20 (%)', 100 * at(runs[(48, 1000, 'rsgd', LR)], 20), 1.1, 0.05)
 first, ratios_ra, ratios_sgd, spread, proj_loss = 0, [], [], [], []
@@ -45,10 +45,10 @@ for K in [24, 48, 96]:
     for rho in [100, 1000]:
         b = max(runs[(K, rho, m, LR)][-1]['tail_acc'] for m in MAIN)
         t = {m: t90(runs[(K, rho, m, LR)], b) for m in MAIN}
-        tf = t['isotropyadam']
+        tf = t['poise']
         first += all(tf <= t[m] for m in MAIN if t[m] is not None)
         ratios_ra.append(t['radam'] / tf); ratios_sgd.append(t['rsgd'] / tf)
-        fin = [100 * runs[(K, rho, m, LR)][-1]['tail_acc'] for m in ['isotropyadam', 'radam', 'rsgd', 'penalty']]
+        fin = [100 * runs[(K, rho, m, LR)][-1]['tail_acc'] for m in ['poise', 'radam', 'rsgd', 'penalty']]
         spread.append(max(fin) - min(fin))
         if rho == 1000:
             best = max(100 * runs[(K, rho, m, LR)][-1]['tail_acc'] for m in MAIN)
@@ -60,11 +60,11 @@ check('teacher: final spread of the four non-entrywise methods below 2 points', 
 check_range('teacher: projected Adam loss at rho=1000 (points)', min(proj_loss), max(proj_loss), 8.08, 23.93, 0.01)
 # ablation (Table 2)
 b = max(runs[(48, 1000, m, LR)][-1]['tail_acc'] for m in MAIN)
-tf = t90(runs[(48, 1000, 'isotropyadam', LR)], b)
+tf = t90(runs[(48, 1000, 'poise', LR)], b)
 check('ablation: scalar R-Adam needs 50% more epochs', t90(runs[(48, 1000, 'radam', LR)], b) / tf, 1.5, 0.001)
 check('ablation: scalar without transport needs 25% more epochs', t90(runs[(48, 1000, 'radam_notransport', LR)], b) / tf, 1.25, 0.001)
-check('ablation: metric-consistent direction equally fast', t90(runs[(48, 1000, 'isotropyadam_w', LR)], b) / tf, 1.0, 0.001)
-fa = 100 * runs[(48, 1000, 'isotropyadam', LR)][-1]['tail_acc']
+check('ablation: metric-consistent direction equally fast', t90(runs[(48, 1000, 'poise_w', LR)], b) / tf, 1.0, 0.001)
+fa = 100 * runs[(48, 1000, 'poise', LR)][-1]['tail_acc']
 for m in ['altadam', 'projadam']:
     check('ablation: %s loses about 20 points' % m, fa - 100 * runs[(48, 1000, m, LR)][-1]['tail_acc'], 20.0, 0.5)
 
@@ -77,11 +77,11 @@ check('curvature: normal part of the second difference below 0.41 kappa_F', math
 # ---------------------------------------------------------------- drifting heads (Section 5.1, Appendix L.3)
 DS = json.load(open('results/speed_summary.json'))['drift']
 r1 = lambda x: round(x, 1)
-g = [r1(DS[w][m]['best']) for w in DS for m in ['isotropyadam', 'radam']]
+g = [r1(DS[w][m]['best']) for w in DS for m in ['poise', 'radam']]
 check_range('global drift: POISE and R-Adam keep between', min(g), max(g), 74.6, 76.7, 0.001)
 check('global drift: R-SGD at omega 0.1', r1(DS['0.1']['rsgd']['best']), 40.2, 0.001)
 check('global drift: penalty at omega 0.1', r1(DS['0.1']['penalty']['best']), 47.6, 0.001)
-gp = [DS[w]['isotropyadam']['best'] - DS[w]['projadam']['best'] for w in DS]
+gp = [DS[w]['poise']['best'] - DS[w]['projadam']['best'] for w in DS]
 check_range('global drift: projected Adam below POISE ("7 to 15")', round(min(gp)), round(max(gp)), 7, 15, 0)
 TL = {}
 for f in glob.glob(f'{R}/teacher_tail/*.json'):
@@ -93,14 +93,14 @@ for f in glob.glob(f'{R}/teacher_tail/*.json'):
 bst = lambda w, m: max(v for (ww, mm, lr), v in TL.items() if ww == w and mm == m)
 for w in [0.03, 0.1]:
     check('rare drift %g: POISE the most accurate' % w,
-          float(all(bst(w, 'isotropyadam') > bst(w, m) for m in ['radam', 'rsgd', 'penalty', 'projadam'])), 1.0, 0)
+          float(all(bst(w, 'poise') > bst(w, m) for m in ['radam', 'rsgd', 'penalty', 'projadam'])), 1.0, 0)
 for m, exp in [('radam', (1.2, 0.9)), ('rsgd', (4.0, 5.1)), ('projadam', (12.5, 15.3)), ('penalty', (8.3, 38.7))]:
     for w, e in zip([0.03, 0.1], exp):
-        check('rare drift %g: lead over %s' % (w, m), bst(w, 'isotropyadam') - bst(w, m), e, 0.001)
-v01 = [bst(0.01, m) for m in ['isotropyadam', 'radam', 'rsgd', 'penalty']]
+        check('rare drift %g: lead over %s' % (w, m), bst(w, 'poise') - bst(w, m), e, 0.001)
+v01 = [bst(0.01, m) for m in ['poise', 'radam', 'rsgd', 'penalty']]
 check('rare drift 0.01: four methods within 0.8 points', max(v01) - min(v01), 0.8, 0.001)
-check('rare drift 0.01: R-Adam ahead of POISE by 0.4', bst(0.01, 'radam') - bst(0.01, 'isotropyadam'), 0.4, 0.001)
-md = [v - TL[(w, 'radam', lr)] for (w, m, lr), v in TL.items() if m == 'isotropyadam' and (w, 'radam', lr) in TL]
+check('rare drift 0.01: R-Adam ahead of POISE by 0.4', bst(0.01, 'radam') - bst(0.01, 'poise'), 0.4, 0.001)
+md = [v - TL[(w, 'radam', lr)] for (w, m, lr), v in TL.items() if m == 'poise' and (w, 'radam', lr) in TL]
 check('rare drift: matched step sizes compared', len(md), 15, 0)
 check('rare drift: POISE ahead at matched step sizes', sum(x > 0 for x in md), 11, 0)
 check('rare drift: largest lead at a matched step size', max(md), 3.3, 0.001)
@@ -117,35 +117,35 @@ def c100(name):
 
 CF = {'linear': 'r100_linear', 'cosine': 'r100_cosine', 'parseval': 'r100_parseval', 'fixed': 'r100_fixed',
       'designed': 'r100_designed', 'penalty': 'r100_untf_penalty_3e-3', 'rsgd': 'r100_untf_rsgd_0.1',
-      'projadam': 'r100_untf_projadam', 'radam': 'r100_untf_radam_3e-3', 'isotropyadam': 'r100_untf_isotropyadam_3e-3',
-      'isotropyadam_first': 'r100_untf_isotropyadam'}
+      'projadam': 'r100_untf_projadam', 'radam': 'r100_untf_radam_3e-3', 'poise': 'r100_untf_poise_3e-3',
+      'poise_first': 'r100_untf_poise'}
 
 
 def cf(k, g):
     return 100 * c100(CF[k])[-1][g]
 
 
-check('CIFAR: POISE minus linear, all classes (points)', cf('isotropyadam', 'acc') - cf('linear', 'acc'), 3.09)
-check('CIFAR: relative gain over linear (%)', 100 * (cf('isotropyadam', 'acc') / cf('linear', 'acc') - 1), 8.2, 0.05)
+check('CIFAR: POISE minus linear, all classes (points)', cf('poise', 'acc') - cf('linear', 'acc'), 3.09)
+check('CIFAR: relative gain over linear (%)', 100 * (cf('poise', 'acc') / cf('linear', 'acc') - 1), 8.2, 0.05)
 check('CIFAR: linear few-shot (%)', cf('linear', 'few'), 4.77)
-check('CIFAR: POISE few-shot (%)', cf('isotropyadam', 'few'), 10.07)
-check('CIFAR: POISE minus fixed random frame', cf('isotropyadam', 'acc') - cf('fixed', 'acc'), 1.33)
-check('CIFAR: POISE minus fixed designed frame', cf('isotropyadam', 'acc') - cf('designed', 'acc'), 2.00)
-check('CIFAR: cosine minus POISE', cf('cosine', 'acc') - cf('isotropyadam', 'acc'), 0.46)
-five = [cf(k, 'acc') for k in ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']]
+check('CIFAR: POISE few-shot (%)', cf('poise', 'few'), 10.07)
+check('CIFAR: POISE minus fixed random frame', cf('poise', 'acc') - cf('fixed', 'acc'), 1.33)
+check('CIFAR: POISE minus fixed designed frame', cf('poise', 'acc') - cf('designed', 'acc'), 2.00)
+check('CIFAR: cosine minus POISE', cf('cosine', 'acc') - cf('poise', 'acc'), 0.46)
+five = [cf(k, 'acc') for k in ['poise', 'radam', 'rsgd', 'penalty', 'projadam']]
 check('CIFAR: five optimizers on M within 0.84 points', max(five) - min(five), 0.84)
-check('CIFAR: two runs of POISE differ by 0.18 points', cf('isotropyadam', 'acc') - cf('isotropyadam_first', 'acc'), 0.18)
-bal = ['cosine', 'parseval', 'fixed', 'designed', 'penalty', 'rsgd', 'projadam', 'radam', 'isotropyadam', 'isotropyadam_first']
+check('CIFAR: two runs of POISE differ by 0.18 points', cf('poise', 'acc') - cf('poise_first', 'acc'), 0.18)
+bal = ['cosine', 'parseval', 'fixed', 'designed', 'penalty', 'rsgd', 'projadam', 'radam', 'poise', 'poise_first']
 g_all = [cf(k, 'acc') - cf('linear', 'acc') for k in bal]
 g_few = [cf(k, 'few') - cf('linear', 'few') for k in bal]
 check_range('CIFAR appendix: balanced heads minus linear, all', min(g_all), max(g_all), 1.09, 3.55)
 check_range('CIFAR appendix: balanced heads minus linear, few', min(g_few), max(g_few), 3.30, 6.26, 0.01)
 keep = [c100(CF[k])[-1]['few'] / max(r['few'] for r in c100(CF[k])) for k in bal]
 check('CIFAR appendix: balanced heads end within 14% of their best few-shot accuracy', float(min(keep) >= 0.86), 1.0, 0)
-r10 = {k: 100 * c100(k)[-1]['acc'] for k in ['r10_linear', 'r10_cosine', 'r10_untf_isotropyadam', 'r10_untf_isotropyadam_3e-3']}
-v = [r10['r10_linear'], r10['r10_cosine'], r10['r10_untf_isotropyadam_3e-3']]
+r10 = {k: 100 * c100(k)[-1]['acc'] for k in ['r10_linear', 'r10_cosine', 'r10_untf_poise', 'r10_untf_poise_3e-3']}
+v = [r10['r10_linear'], r10['r10_cosine'], r10['r10_untf_poise_3e-3']]
 check('CIFAR rho=10: three heads within 0.18 points', max(v) - min(v), 0.18)
-check('CIFAR rho=10: POISE 3e-4 below linear by 0.85', r10['r10_linear'] - r10['r10_untf_isotropyadam'], 0.85)
+check('CIFAR rho=10: POISE 3e-4 below linear by 0.85', r10['r10_linear'] - r10['r10_untf_poise'], 0.85)
 lin = c100('r100_linear')
 best_ep = max(lin, key=lambda r: r['few'])['epoch']
 check('CIFAR: linear few-shot peaks at epoch 1150', best_ep, 1150, 0)
@@ -158,9 +158,9 @@ gains = [100 * (fm[k]['acc'] - fm['linear']['acc']) for k in bal]
 rare = [100 * (fm[k]['minority'] - fm['linear']['minority']) for k in bal]
 check_range('F-MNIST: gain of balanced heads, all classes', min(gains), max(gains), 3.66, 5.88)
 check_range('F-MNIST: gain of balanced heads, rare classes', min(rare), max(rare), 3.88, 7.72)
-check('F-MNIST: POISE gain, all', 100 * (fm['isotropyadam']['acc'] - fm['linear']['acc']), 4.15)
-check('F-MNIST: POISE gain, rare', 100 * (fm['isotropyadam']['minority'] - fm['linear']['minority']), 5.96)
-check('F-MNIST: POISE below Riemannian SGD by 1.73', 100 * (fm['rsgd']['acc'] - fm['isotropyadam']['acc']), 1.73)
+check('F-MNIST: POISE gain, all', 100 * (fm['poise']['acc'] - fm['linear']['acc']), 4.15)
+check('F-MNIST: POISE gain, rare', 100 * (fm['poise']['minority'] - fm['linear']['minority']), 5.96)
+check('F-MNIST: POISE below Riemannian SGD by 1.73', 100 * (fm['rsgd']['acc'] - fm['poise']['acc']), 1.73)
 ok50 = 1.0
 for k in bal:
     L = json.load(open(f'{R}/ltm5/' + fm[k]['file']))['log']
@@ -179,8 +179,8 @@ for s in ['fmnist_step200', 'mnist_step200']:
 
 # ---------------------------------------------------------------- frame design (Section 5.3)
 st = json.load(open('results/design_stats.json'))
-check('design: Riemannian methods and penalty within 2.1%', max(st[k]['mx'] for k in ['isotropyadam_naive', 'rsgd', 'radam', 'penalty']), 2.09, 0.01)
-check('design: POISE attains Welch bound on 5/5 ETF pairs', st['isotropyadam_naive']['etf'], 5, 0)
+check('design: Riemannian methods and penalty within 2.1%', max(st[k]['mx'] for k in ['poise_naive', 'rsgd', 'radam', 'penalty']), 2.09, 0.01)
+check('design: POISE attains Welch bound on 5/5 ETF pairs', st['poise_naive']['etf'], 5, 0)
 check('design: entrywise methods up to 4.5% short', max(st['projadam']['mx'], st['altadam']['mx']), 4.52, 0.01)
 check('design: entrywise methods miss every ETF', st['projadam']['etf'] + st['altadam']['etf'], 0, 0)
 check('design: alternating projection up to 8.5% worse', st['apm']['mx'], 8.48, 0.01)

@@ -81,7 +81,7 @@ def main():
         F0 = random_untf(d, N, generator=g)
         rec = {'d': d, 'N': N, 'welch': welch_bound(d, N), 'init': coherence(F0), 'gap_init': frame_gap(F0)}
         lrs = [1e-3, 3e-3, 1e-2, 3e-2]
-        for method in ['isotropyadam', 'isotropyadam_naive', 'radam', 'radam_notransport', 'rsgd', 'projadam', 'altadam', 'oblique']:
+        for method in ['poise', 'poise_naive', 'radam', 'radam_notransport', 'rsgd', 'projadam', 'altadam', 'oblique']:
             best = None
             for lr in lrs:
                 t0 = time.time()

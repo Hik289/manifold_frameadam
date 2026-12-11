@@ -1,5 +1,5 @@
-run_vq.py --dataset fmnist --d 16 --K 256 --ch 64 --ntrain 10000 --bs 500 --epochs 100 --eval_every 20 --method isotropyadam --clr 1e-3 --out ../runs/vq_pilot/fm_isotropyadam_1e-3.json
-run_vq.py --dataset fmnist --d 16 --K 256 --ch 64 --ntrain 10000 --bs 500 --epochs 100 --eval_every 20 --method isotropyadam --clr 3e-3 --out ../runs/vq_pilot/fm_isotropyadam_3e-3.json
+run_vq.py --dataset fmnist --d 16 --K 256 --ch 64 --ntrain 10000 --bs 500 --epochs 100 --eval_every 20 --method poise --clr 1e-3 --out ../runs/vq_pilot/fm_poise_1e-3.json
+run_vq.py --dataset fmnist --d 16 --K 256 --ch 64 --ntrain 10000 --bs 500 --epochs 100 --eval_every 20 --method poise --clr 3e-3 --out ../runs/vq_pilot/fm_poise_3e-3.json
 run_vq.py --dataset fmnist --d 16 --K 256 --ch 64 --ntrain 10000 --bs 500 --epochs 100 --eval_every 20 --method oblique --clr 1e-3 --out ../runs/vq_pilot/fm_oblique_1e-3.json
 run_vq.py --dataset fmnist --d 16 --K 256 --ch 64 --ntrain 10000 --bs 500 --epochs 100 --eval_every 20 --method oblique --clr 3e-3 --out ../runs/vq_pilot/fm_oblique_3e-3.json
 run_vq.py --dataset fmnist --d 16 --K 256 --ch 64 --ntrain 10000 --bs 500 --epochs 100 --eval_every 20 --method cosine --clr 1e-3 --out ../runs/vq_pilot/fm_cosine_1e-3.json

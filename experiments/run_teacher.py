@@ -26,7 +26,7 @@ def main():
     ap.add_argument('--imb', type=float, default=100)
     ap.add_argument('--nmax', type=int, default=500)
     ap.add_argument('--noise', type=float, default=0.6)
-    ap.add_argument('--method', default='isotropyadam')
+    ap.add_argument('--method', default='poise')
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--epochs', type=int, default=2000)
     ap.add_argument('--bs', type=int, default=256)
@@ -63,10 +63,10 @@ def main():
     Fp = torch.nn.Parameter(F0.float().clone())
     if a.method in ('penalty', 'adam'):
         opt = torch.optim.Adam([Fp], lr=a.lr)
-    elif a.method in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
+    elif a.method in ('poise', 'radam', 'rsgd', 'projadam'):
         opt = LeanPOISE([Fp], lr=a.lr, method=a.method)
-    elif a.method == 'isotropyadam_w':   # metric-consistent variant: weighted projection of the scaled momentum
-        opt = FrameOptimizer([Fp], lr=a.lr, method='isotropyadam')
+    elif a.method == 'poise_w':   # metric-consistent variant: weighted projection of the scaled momentum
+        opt = FrameOptimizer([Fp], lr=a.lr, method='poise')
     else:
         opt = FrameOptimizer([Fp], lr=a.lr, method=a.method)
     n = len(Ytr)

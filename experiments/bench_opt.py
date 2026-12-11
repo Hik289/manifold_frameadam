@@ -7,7 +7,7 @@ for dt in [torch.float32, torch.float64]:
     for N in [100, 1682]:
         d = 64
         P = torch.nn.Parameter(random_untf(d, N).float().to(dev))
-        opt = FastPOISE([P], lr=1e-3, method='isotropyadam', dtype=dt)
+        opt = FastPOISE([P], lr=1e-3, method='poise', dtype=dt)
         for _ in range(5):
             P.grad = torch.randn(d, N, device=dev); opt.step()
         torch.cuda.synchronize(); t = time.time()

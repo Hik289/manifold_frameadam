@@ -18,9 +18,9 @@ for f in glob.glob('results/raw/teacher_sweep/t_*.json'):
     if not D['log'] or D['log'][-1]['epoch'] != a['epochs']:
         continue
     runs[(a['K'], int(a['imb']), a['method'], a['lr'])] = D['log']
-MAIN = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
-NAMES = {'isotropyadam': r'\our{}', 'radam': 'R-Adam', 'rsgd': 'R-SGD', 'penalty': 'Penalty', 'projadam': 'Proj.\\ Adam',
-         'isotropyadam_w': r'\our{}, metric-consistent direction', 'radam_notransport': 'R-Adam without transport',
+MAIN = ['poise', 'radam', 'rsgd', 'penalty', 'projadam']
+NAMES = {'poise': r'\our{}', 'radam': 'R-Adam', 'rsgd': 'R-SGD', 'penalty': 'Penalty', 'projadam': 'Proj.\\ Adam',
+         'poise_w': r'\our{}, metric-consistent direction', 'radam_notransport': 'R-Adam without transport',
          'altadam': 'Adam with one projection round'}
 
 
@@ -61,14 +61,14 @@ tab = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
 ab = []
 for rho in [100, 1000]:
     b = best_final(48, rho, 0.01)
-    for m in ['isotropyadam', 'isotropyadam_w', 'radam', 'radam_notransport', 'altadam', 'projadam']:
+    for m in ['poise', 'poise_w', 'radam', 'radam_notransport', 'altadam', 'projadam']:
         L = runs.get((48, rho, m, 0.01))
         if L is None or b is None:
             continue
         t = t90(L, b)
         feas = L[-1].get('feas')
         tight = feas[0] if isinstance(feas, list) else None
-        pre = r'\rowcolor{oursbg} ' if m == 'isotropyadam' else ''
+        pre = r'\rowcolor{oursbg} ' if m == 'poise' else ''
         ab.append(pre + '%d & %s & %.1f & %s & %s \\\\' % (rho, NAMES[m], 100 * L[-1]['tail_acc'], '%d' % t if t else r'$>2000$',
                                                              tex_sci(tight) if tight is not None and tight > 1e-5 else r'$<10^{-5}$'))
 tab2 = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
@@ -84,11 +84,11 @@ open('out/appRes_teacher.tex', 'w').write(
 print(len(rows), 'rows;', len(ab), 'ablation rows')
 
 # main-text ablation (K = 48, rho = 1000, step size 1e-2): each row changes one part of POISE
-MAINAB = [('isotropyadam', r'\textbf{\our{} (ours)}'),
+MAINAB = [('poise', r'\textbf{\our{} (ours)}'),
           None, ('radam', r'one scalar (R-Adam)'), ('projadam', r'per entry, retraction'),
           ('altadam', r'per entry, one round'),
           None, ('radam_notransport', r'scalar, no transport'),
-          ('isotropyadam_w', r'weighted projection')]
+          ('poise_w', r'weighted projection')]
 GROUPS = [r'Second moment', r'Transport and projection']
 b = best_final(48, 1000, 0.01)
 vals = {}
@@ -113,7 +113,7 @@ for item in MAINAB:
     cells = [bold('%.1f' % v['e20'], v['e20'] == be20),
              bold('%d' % v['t'], v['t'] == bt) if v['t'] is not None else r'$>$2000',
              bold('%.1f' % v['fin'], v['fin'] == bfin), r'\cmark' if v['on'] else r'\xmark']
-    pre = r'\rowcolor{oursbg} ' if m == 'isotropyadam' else r'\quad '
+    pre = r'\rowcolor{oursbg} ' if m == 'poise' else r'\quad '
     lines.append(pre + name + ' & ' + ' & '.join(cells) + r' \\')
 tab3 = [r'\begin{table}[t]', r'\centering', r'\colortables',
         r'\caption{\textbf{Ablation.} Planted head of \Cref{tab:main}; each row below the first changes one part of \our{}. '

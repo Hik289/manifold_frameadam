@@ -7,7 +7,7 @@
   "wd": 0.0005,
   "bs": 128,
   "head": "designed",
-  "hopt": "isotropyadam",
+  "hopt": "poise",
   "hlr": 0.001,
   "lam": 1.0,
   "init": "random",

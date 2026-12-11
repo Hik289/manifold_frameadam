@@ -12,7 +12,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--feats', required=True)
     ap.add_argument('--head', default='untf')            # linear | cosine | untf | parseval | fixed
-    ap.add_argument('--opt', default='isotropyadam')        # isotropyadam ... | adam | penalty
+    ap.add_argument('--opt', default='poise')        # poise ... | adam | penalty
     ap.add_argument('--lr', type=float, default=1e-3)
     ap.add_argument('--epochs', type=int, default=2000)
     ap.add_argument('--bs', type=int, default=512)

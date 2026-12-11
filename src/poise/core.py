@@ -250,15 +250,6 @@ def retract_parseval(G):
     return math.sqrt(alpha) * ((V * w.rsqrt()) @ V.T) @ G
 
 
-# The experiment scripts and job lists select POISE by its working name 'isotropyadam'; both names are accepted.
-_LEGACY_METHODS = {'isotropyadam': 'poise', 'isotropyadam_naive': 'poise_naive', 'frameadam': 'poise'}
-
-
-def canonical_method(method):
-    """Map a method name, including the working names used in the experiments, to its canonical name."""
-    return _LEGACY_METHODS.get(method, method)
-
-
 # ----------------------------------------------------------------------------------------------
 # optimizers for frame parameters (shape d x N); all other parameters go to a plain optimizer
 # ----------------------------------------------------------------------------------------------
@@ -281,7 +272,7 @@ class FrameOptimizer(torch.optim.Optimizer):
 
     def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='poise', momentum=0.9,
                  weight_decay=0.0, cg_tol=1e-10, tyler_tol=1e-11):
-        defaults = dict(lr=lr, betas=betas, eps=eps, method=canonical_method(method), momentum=momentum, weight_decay=weight_decay,
+        defaults = dict(lr=lr, betas=betas, eps=eps, method=method, momentum=momentum, weight_decay=weight_decay,
                         cg_tol=cg_tol, tyler_tol=tyler_tol)
         super().__init__(params, defaults)
         self.stats = {'cg_iters': 0, 'tyler_iters': 0, 'steps': 0}
@@ -293,7 +284,7 @@ class FrameOptimizer(torch.optim.Optimizer):
             with torch.enable_grad():
                 loss = closure()
         for group in self.param_groups:
-            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], canonical_method(group['method'])
+            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], group['method']
             for p in group['params']:
                 if p.grad is None:
                     continue
@@ -479,13 +470,13 @@ class FastPOISE(torch.optim.Optimizer):
 
     def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='poise', momentum=0.9,
                  newton_iters=3, dtype=torch.float64):
-        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=canonical_method(method), momentum=momentum,
+        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=method, momentum=momentum,
                                       newton_iters=newton_iters, dtype=dtype))
 
     @torch.no_grad()
     def step(self, closure=None):
         for group in self.param_groups:
-            lr, (b1, b2), eps, method, dt = group['lr'], group['betas'], group['eps'], canonical_method(group['method']), group['dtype']
+            lr, (b1, b2), eps, method, dt = group['lr'], group['betas'], group['eps'], group['method'], group['dtype']
             for p in group['params']:
                 if p.grad is None:
                     continue
@@ -582,12 +573,12 @@ class LeanPOISE(torch.optim.Optimizer):
             'radam' (scalar second moment), 'rsgd' (heavy-ball momentum), 'projadam' (Euclidean Adam, then retraction)."""
 
     def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='poise', momentum=0.9):
-        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=canonical_method(method), momentum=momentum))
+        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=method, momentum=momentum))
 
     @torch.no_grad()
     def step(self, closure=None):
         for group in self.param_groups:
-            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], canonical_method(group['method'])
+            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], group['method']
             for p in group['params']:
                 if p.grad is None:
                     continue

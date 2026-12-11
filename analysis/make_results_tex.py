@@ -40,9 +40,9 @@ HEADS = [
     ('rsgd', 'Riemannian SGD on $\\M$', 'r100_untf_rsgd_0.1', 'untf_rsgd'),
     ('radam', 'Riemannian Adam on $\\M$', 'r100_untf_radam_3e-3', 'untf_radam'),
     ('projadam', 'Projected Adam on $\\M$', 'r100_untf_projadam', 'untf_projadam'),
-    ('isotropyadam', '\\our{} on $\\M$ (ours)', 'r100_untf_isotropyadam_3e-3', 'untf_isotropyadam'),
+    ('poise', '\\our{} on $\\M$ (ours)', 'r100_untf_poise_3e-3', 'untf_poise'),
 ]
-MAIN = ['linear', 'cosine', 'parseval', 'fixed', 'designed', 'projadam', 'isotropyadam']
+MAIN = ['linear', 'cosine', 'parseval', 'fixed', 'designed', 'projadam', 'poise']
 MLP = [('fmnist_exp100', 'F-MNIST, exp.', 'rare'), ('mnist_exp100', 'MNIST, exp.', 'rare'),
        ('fmnist_step200', 'F-MNIST, step', 'rare'), ('mnist_step200', 'MNIST, step', 'rare')]
 MAIN_MLP = MLP[:1]
@@ -96,7 +96,7 @@ def table(rows, cols, header1, header2, caption, label, env='table*', width=r'\t
                 cc.append(r'\textbf{%s}' % (fmt % v))
             else:
                 cc.append(fmt % v)
-        pre = r'\rowcolor{oursbg} ' if k == 'isotropyadam' else ''
+        pre = r'\rowcolor{oursbg} ' if k == 'poise' else ''
         out.append(pre + (names or {}).get(k, data[k]['label']) + ' & ' + ' & '.join(cc) + r' \\')
     out += [r'\bottomrule', r'\end{tabularx}', r'\vspace{-0.8em}', r'\end{%s}' % env]
     return '\n'.join(out) + '\n'
@@ -107,7 +107,7 @@ h1 = ' & \\multicolumn{4}{c}{CIFAR-100-LT} & \\multicolumn{2}{c}{F-MNIST}'
 h2 = 'Head & many & med. & few & all & all & rare'
 SHORT = {'linear': 'Linear', 'cosine': 'Cosine (unit norms)', 'parseval': 'Tight (no unit norms)',
          'fixed': 'Fixed random frame', 'designed': 'Fixed designed frame', 'projadam': 'On $\\M$: proj.\\ Adam',
-         'isotropyadam': 'On $\\M$: \\our{} (ours)'}
+         'poise': 'On $\\M$: \\our{} (ours)'}
 cap = (r'\textbf{Long-tailed classification.} Test accuracy (\%) after 2000 epochs. CIFAR-100-LT ($d=64$): many-shot '
        r'($>100$ images), medium-shot, few-shot ($<20$) and all classes. Fashion-MNIST ($d=4$): all and the five rarest classes.')
 open('out/lt_table.tex', 'w').write(table(MAIN, main_cols, h1, h2, cap, 'tab:lt', env='table',

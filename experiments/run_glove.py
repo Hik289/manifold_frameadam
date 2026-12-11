@@ -19,7 +19,7 @@ from run_vq import ObliqueAdam, ParsevalAdam
 WS = os.environ.get('WORDSIM', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'wordsim'))
 DEV = ['EN-MTurk-287', 'EN-RG-65', 'EN-MC-30', 'EN-YP-130', 'EN-VERB-143']
 TEST = ['EN-WS-353-ALL', 'EN-SIMLEX-999', 'EN-MEN-TR-3k', 'EN-RW-STANFORD', 'EN-MTurk-771', 'EN-SimVerb-3500']
-UNTF_OPT = ('isotropyadam', 'radam', 'rsgd', 'projadam')
+UNTF_OPT = ('poise', 'radam', 'rsgd', 'projadam')
 
 
 def spearman(a, b):
@@ -105,7 +105,7 @@ def abtt(E, D=2):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'text8', 'cooc_m10_w8.npz'))
-    ap.add_argument('--method', default='isotropyadam')
+    ap.add_argument('--method', default='poise')
     ap.add_argument('--d', type=int, default=64)
     ap.add_argument('--lr', type=float, default=3e-3)       # tables
     ap.add_argument('--blr', type=float, default=1e-2)      # biases and scale (Adam; AdaGrad for 'adagrad')

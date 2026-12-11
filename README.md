@@ -18,12 +18,12 @@
 > and gives every column **its own second moment**, so rare classes learn as fast as frequent ones.
 
 <p align="center">
-  <img src="assets/poise_overview.png" width="100%" alt="Overview of POISE: (a) balanced weights, (b) one step on the manifold of unit-norm tight frames, (c) the frame gap, (d) step lengths of rare and frequent classes">
+  <img src="assets/poise_overview.png" width="100%" alt="One iteration of POISE: frame and gradient, tangent projection, column-wise Adam and Tyler retraction; below, the frame graph and its gap, the step of every class, and Newton steps for Tyler's M-estimator">
 </p>
-<p align="center"><sub><b>Figure 1.</b> (a) Unit norms and isotropic position keep rare classes from collapsing. (b) One POISE step:
-project with one solve of the frame Laplacian, divide every column by its own second moment, and return to the set
-with Tyler's M-estimator in a few Newton steps. (c) The frame gap γ(F) governs the geometry. (d) One scalar second
-moment shrinks the steps of rare classes; one second moment per column does not.</sub></p>
+<p align="center"><sub><b>Figure 1.</b> One iteration of POISE. Top: the gradient is projected onto the tangent space with one
+solve of the frame Laplacian, every column is divided by its own second moment, and Tyler's M-estimator returns the step to
+the set in 3 to 5 Newton steps. Bottom: the frame graph and its gap γ(F); the step of every class under one scalar and one
+per-column second moment; Newton against fixed-point steps for Tyler's M-estimator.</sub></p>
 
 ## 📌 At a Glance
 
@@ -232,9 +232,6 @@ bash scripts/reproduce.sh low_dim_heads --workers 16      # long-tailed MNIST an
 bash scripts/reproduce.sh word_embeddings --gpus 0,1      # GloVe on text8
 bash scripts/reproduce.sh cifar100_lt --gpus 0,1          # ResNet-32 on CIFAR-100-LT
 ```
-
-The job lists select POISE with `--method isotropyadam`, its working name during the experiments; the package accepts
-both names.
 
 **Figures and tables.** The logged results of all runs are in `analysis/results/`. `analysis/run_all.sh` turns them into
 the figures and tables of the paper (in `analysis/out/`) and checks every number quoted in the text.

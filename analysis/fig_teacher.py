@@ -9,7 +9,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from style import setup, FULL, COLOR, NAME, panel_label
 setup()
-METHODS = ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']
+METHODS = ['poise', 'radam', 'rsgd', 'penalty', 'projadam']
 LR = 0.01
 
 
@@ -45,7 +45,7 @@ for m in METHODS:
     if D is None:
         continue
     e = np.array([r['epoch'] for r in D['log']]); y = 100 * np.array([r['tail_acc'] for r in D['log']])
-    ax.plot(e, y, color=COLOR[m], lw=1.7 if m == 'isotropyadam' else 1.0, label=NAME[m], zorder=3 if m == 'isotropyadam' else 2)
+    ax.plot(e, y, color=COLOR[m], lw=1.7 if m == 'poise' else 1.0, label=NAME[m], zorder=3 if m == 'poise' else 2)
 ax.set_xscale('log'); ax.set_xlim(8, 2000); ax.set_ylim(0, 85)
 ax.set_xlabel('epoch'); ax.set_ylabel('rare-class accuracy (%)')
 ax.legend(loc='lower right', fontsize=5.9, handlelength=1.4, labelspacing=0.25)
@@ -73,7 +73,7 @@ for m in METHODS:
         xs.append(ALPHA[K]); ys.append(t if t is not None else TOP)
         if t is None:
             never.append((ALPHA[K], TOP))
-    ax.plot(xs, ys, 'o-', color=COLOR[m], ms=3.2, lw=1.7 if m == 'isotropyadam' else 1.0, zorder=3 if m == 'isotropyadam' else 2)
+    ax.plot(xs, ys, 'o-', color=COLOR[m], ms=3.2, lw=1.7 if m == 'poise' else 1.0, zorder=3 if m == 'poise' else 2)
     for x, y in never:
         ax.plot([x], [y], marker='x', color=COLOR[m], ms=5, mew=1.2, zorder=4)
 ax.set_yscale('log'); ax.set_ylim(5, 5000); ax.set_xscale('log', base=2)
@@ -89,7 +89,7 @@ for m in METHODS:
         D = runs.get((K, 1000, m, LR))
         if D is not None:
             xs.append(ALPHA[K]); ys.append(100 * D['log'][-1]['tail_acc'])
-    ax.plot(xs, ys, 'o-', color=COLOR[m], ms=3.2, lw=1.7 if m == 'isotropyadam' else 1.0, zorder=3 if m == 'isotropyadam' else 2)
+    ax.plot(xs, ys, 'o-', color=COLOR[m], ms=3.2, lw=1.7 if m == 'poise' else 1.0, zorder=3 if m == 'poise' else 2)
 ax.set_xscale('log', base=2); ax.set_xticks([1.5, 3, 6]); ax.set_xticklabels(['1.5', '3', '6']); ax.minorticks_off()
 ax.set_ylim(40, 102); ax.set_xlabel(r'redundancy $\alpha=N/d$'); ax.set_ylabel('rare-class accuracy (%)')
 panel_label(ax, r'(c) after 2000 epochs, $\rho=1000$')

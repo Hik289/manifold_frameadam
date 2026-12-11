@@ -54,7 +54,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='ml1m')
     ap.add_argument('--d', type=int, default=64)
-    ap.add_argument('--method', default='isotropyadam')   # free | oblique | parseval | isotropyadam | radam | rsgd | projadam | penalty
+    ap.add_argument('--method', default='poise')   # free | oblique | parseval | poise | radam | rsgd | projadam | penalty
     ap.add_argument('--lr', type=float, default=1e-3)    # frame / item learning rate
     ap.add_argument('--ulr', type=float, default=1e-3)   # user embeddings (Adam)
     ap.add_argument('--epochs', type=int, default=2000)

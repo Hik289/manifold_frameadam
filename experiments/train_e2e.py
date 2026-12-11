@@ -59,7 +59,7 @@ def main():
     ap.add_argument('--wd', type=float, default=5e-4)
     ap.add_argument('--bs', type=int, default=128)
     ap.add_argument('--head', default='untf')
-    ap.add_argument('--hopt', default='isotropyadam')      # isotropyadam | radam | rsgd | projadam | altadam | penalty | adam | oblique | parseval
+    ap.add_argument('--hopt', default='poise')      # poise | radam | rsgd | projadam | altadam | penalty | adam | oblique | parseval
     ap.add_argument('--hlr', type=float, default=1e-3)
     ap.add_argument('--lam', type=float, default=1.0)
     ap.add_argument('--init', default='random')
@@ -90,7 +90,7 @@ def main():
         if a.head not in ('fixed', 'designed'):
             if a.hopt in ('adam', 'penalty'):
                 hopts.append(torch.optim.Adam([head.frame], lr=a.hlr))
-            elif a.head == 'untf' and a.hopt in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
+            elif a.head == 'untf' and a.hopt in ('poise', 'radam', 'rsgd', 'projadam'):
                 if a.fast:   # GPU path (dense frame-Laplacian solves, fixed Newton steps), float64
                     hopts.append(FastPOISE([head.frame], lr=a.hlr, method=a.hopt, dtype=torch.float64))
                 else:

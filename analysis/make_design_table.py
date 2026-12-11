@@ -9,7 +9,7 @@ for line in open('results/best_known_packings.txt'):
     m = re.match(r'^(\d+) 1 (\d+)\s+([0-9.]+)', line)
     if m and (int(m.group(1)), int(m.group(2))) not in best_known:
         best_known[(int(m.group(1)), int(m.group(2)))] = math.sqrt(1 - float(m.group(3)))
-METH = [('isotropyadam_naive', r'\our{} (ours)'), ('rsgd', 'Riemannian SGD'), ('radam', 'Riemannian Adam'),
+METH = [('poise_naive', r'\our{} (ours)'), ('rsgd', 'Riemannian SGD'), ('radam', 'Riemannian Adam'),
         ('penalty', 'Penalty'), ('projadam', 'Projected Adam'), ('altadam', 'Adam, one round'),
         ('apm', r'Alternating proj.'), ('oblique', 'Unit norms, then $\\Tyl$')]
 TOL = 1e-3  # relative tolerance for "reaches the best"
@@ -31,13 +31,13 @@ out = [r'\begin{table}[t]', r'\centering', r'\colortables',
        r'\begin{tabular}{l*{4}{c}}', r'\toprule', r'\rowcolor{headbg} Method & Best & ETFs & Mean (\%) & Max (\%) \\', r'\midrule']
 for k, name in METH:
     s = stats[k]
-    pre = r'\rowcolor{oursbg} ' if k == 'isotropyadam_naive' else ''
+    pre = r'\rowcolor{oursbg} ' if k == 'poise_naive' else ''
     out.append(r'%s%s & %d & %d/%d & %.2f & %.2f \\' % (pre, name, s['best'], s['etf'], len(etf), s['mean'], s['mx']))
 out += [r'\bottomrule', r'\end{tabular}', r'\vspace{-1em}', r'\end{table}']
 open('out/design_table.tex', 'w').write('\n'.join(out) + '\n')
 json.dump(stats, open('results/design_stats.json', 'w'), indent=1)
 # appendix: full table
-H = ['isotropyadam_naive', 'rsgd', 'radam', 'penalty', 'projadam', 'altadam', 'apm', 'oblique']
+H = ['poise_naive', 'rsgd', 'radam', 'penalty', 'projadam', 'altadam', 'apm', 'oblique']
 lines = []
 for r in rows:
     best = min(r[m]['coh'] for m in H if r.get(m))

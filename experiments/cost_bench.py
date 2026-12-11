@@ -9,7 +9,7 @@ out = []
 for d, N in [(4, 10), (16, 48), (64, 100), (64, 400)]:
     F0 = random_untf(d, N, generator=torch.Generator().manual_seed(0))
     for name, make in [
-        ('isotropyadam', lambda P: LeanPOISE([P], lr=1e-3, method='isotropyadam')),
+        ('poise', lambda P: LeanPOISE([P], lr=1e-3, method='poise')),
         ('radam', lambda P: LeanPOISE([P], lr=1e-3, method='radam')),
         ('rsgd', lambda P: LeanPOISE([P], lr=1e-2, method='rsgd')),
         ('projadam', lambda P: LeanPOISE([P], lr=1e-3, method='projadam')),

@@ -18,7 +18,7 @@ from poise.core import FastPOISE, random_untf, penalty, coherence
 from run_vq import ObliqueAdam, ParsevalAdam
 
 DATA = os.environ.get('REC_DATA', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data'))
-UNTF_OPT = ('isotropyadam', 'radam', 'rsgd', 'projadam')
+UNTF_OPT = ('poise', 'radam', 'rsgd', 'projadam')
 
 
 def load(name):
@@ -82,7 +82,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='ml1m')
     ap.add_argument('--d', type=int, default=64)
-    ap.add_argument('--method', default='isotropyadam')
+    ap.add_argument('--method', default='poise')
     ap.add_argument('--loss', default='softmax')
     ap.add_argument('--lr', type=float, default=1e-3)      # item embeddings
     ap.add_argument('--ulr', type=float, default=1e-3)     # users, biases, scale (Adam)
