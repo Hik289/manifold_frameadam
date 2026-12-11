@@ -6,7 +6,7 @@ COL = 3.25      # ICML column width (in)
 FULL = 6.75     # ICML text width (in)
 
 NAME = {
-    'isotropyadam': 'IsotropyAdam (ours)',
+    'isotropyadam': 'POISE (ours)',
     'radam': 'Riemannian Adam',
     'rsgd': 'Riemannian SGD',
     'projadam': 'Projected Adam',
@@ -30,7 +30,7 @@ COLOR = {
 def setup():
     mpl.rcParams.update({
         'font.family': 'serif',
-        'font.serif': ['Times New Roman', 'STIXGeneral', 'DejaVu Serif'],
+        'font.serif': ['Times New Roman', 'Nimbus Roman', 'STIXGeneral', 'DejaVu Serif'],
         'mathtext.fontset': 'stix',
         'font.size': 8, 'axes.labelsize': 8, 'axes.titlesize': 8.5,
         'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 7,

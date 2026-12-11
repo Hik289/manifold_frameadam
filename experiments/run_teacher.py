@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import numpy as np
 import torch
 import torch.nn.functional as Fnn
-from isotropyadam.core import FrameOptimizer, FastIsotropyAdam, LeanIsotropyAdam, random_untf, feasibility, penalty, coherence, tyler_retract_newton
+from poise.core import FrameOptimizer, FastPOISE, LeanPOISE, random_untf, feasibility, penalty, coherence, tyler_retract_newton
 
 
 def main():
@@ -64,7 +64,7 @@ def main():
     if a.method in ('penalty', 'adam'):
         opt = torch.optim.Adam([Fp], lr=a.lr)
     elif a.method in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
-        opt = LeanIsotropyAdam([Fp], lr=a.lr, method=a.method)
+        opt = LeanPOISE([Fp], lr=a.lr, method=a.method)
     elif a.method == 'isotropyadam_w':   # metric-consistent variant: weighted projection of the scaled momentum
         opt = FrameOptimizer([Fp], lr=a.lr, method='isotropyadam')
     else:

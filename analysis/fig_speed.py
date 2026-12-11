@@ -1,7 +1,7 @@
 """Figure 2: speed and robustness of the five optimizers that keep the head on the set.
-(a) planted head (K=48, rho=1000, step size 1e-2 for all): rare-class test accuracy against epochs;
+(a) planted head (N=48, rho=1000, step size 1e-2 for all): rare-class test accuracy against epochs;
 (b) planted head: epochs until the rare-class accuracy reaches 90% of the best final value, against alpha = K/d;
-(c) drifting planted head (K=48, rho=1000): rare-class accuracy over the last 100 of 2000 epochs against the
+(c) drifting planted head (N=48, rho=1000): rare-class accuracy over the last 100 of 2000 epochs against the
     drift rate, best step size of a three-point grid for every method;
 (d) word embeddings on text8 (Zipfian word counts): mean Spearman correlation on the six test benchmarks
     against epochs, step size chosen by the final dev score.
@@ -119,7 +119,7 @@ ax.set_yscale('log'); ax.set_ylim(8, 6000); ax.set_xscale('log', base=2)
 ax.set_xticks([1.5, 3, 6]); ax.set_xticklabels(['1.5', '3', '6']); ax.minorticks_off()
 ax.axhline(TOP, color='#bbbbbb', lw=0.6, ls=':')
 ax.text(1.45, TOP * 1.15, 'not reached', fontsize=5.6, color='#777777', va='bottom')
-ax.set_xlabel(r'redundancy $\alpha=K/d$'); ax.set_ylabel('epochs to 90% of best')
+ax.set_xlabel(r'redundancy $\alpha=N/d$'); ax.set_ylabel('epochs to 90% of best')
 panel_label(ax, r'(b) speed, planted head')
 
 ax = axes[2]

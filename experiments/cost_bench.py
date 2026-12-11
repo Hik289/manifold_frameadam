@@ -3,16 +3,16 @@ import sys, os, time, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))  # use the package without installing it
 import torch
-from isotropyadam.core import *
+from poise.core import *
 torch.set_num_threads(1)
 out = []
 for d, N in [(4, 10), (16, 48), (64, 100), (64, 400)]:
     F0 = random_untf(d, N, generator=torch.Generator().manual_seed(0))
     for name, make in [
-        ('isotropyadam', lambda P: LeanIsotropyAdam([P], lr=1e-3, method='isotropyadam')),
-        ('radam', lambda P: LeanIsotropyAdam([P], lr=1e-3, method='radam')),
-        ('rsgd', lambda P: LeanIsotropyAdam([P], lr=1e-2, method='rsgd')),
-        ('projadam', lambda P: LeanIsotropyAdam([P], lr=1e-3, method='projadam')),
+        ('isotropyadam', lambda P: LeanPOISE([P], lr=1e-3, method='isotropyadam')),
+        ('radam', lambda P: LeanPOISE([P], lr=1e-3, method='radam')),
+        ('rsgd', lambda P: LeanPOISE([P], lr=1e-2, method='rsgd')),
+        ('projadam', lambda P: LeanPOISE([P], lr=1e-3, method='projadam')),
         ('altadam', lambda P: FrameOptimizer([P], lr=1e-3, method='altadam')),
         ('oblique', lambda P: FrameOptimizer([P], lr=1e-3, method='oblique')),
         ('parseval', lambda P: FrameOptimizer([P], lr=1e-3, method='parseval')),

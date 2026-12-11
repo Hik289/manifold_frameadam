@@ -11,7 +11,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from isotropyadam.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap, harmonic_untf
+from poise.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap, harmonic_untf
 
 ROOTS = {
     'mnist': os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'MNIST', 'raw'),

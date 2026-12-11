@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))  # use the package without installing it
 import numpy as np
 import torch
-from isotropyadam.core import FastIsotropyAdam, random_untf, penalty
+from poise.core import FastPOISE, random_untf, penalty
 from run_vq import ObliqueAdam, ParsevalAdam
 
 WS = os.environ.get('WORDSIM', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'wordsim'))
@@ -165,7 +165,7 @@ def main():
         elif a.method == 'parseval':
             topt = [ParsevalAdam(W, a.lr), ParsevalAdam(C, a.lr)]
         else:
-            topt = [FastIsotropyAdam([W, C], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))]
+            topt = [FastPOISE([W, C], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))]
     groups = [(g, g['lr']) for o in [opt] + topt for g in o.param_groups]
     nblk = math.ceil(nnz / a.chunk); per = max(1, a.bs // a.chunk)
     spe = math.ceil(nblk / per); total = a.epochs * spe

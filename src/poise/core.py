@@ -1,4 +1,4 @@
-"""Geometry of the set of unit-norm tight frames and the IsotropyAdam optimizers on it.
+"""Geometry of the set of unit-norm tight frames and the POISE optimizers on it.
 
 A frame F in R^{d x N} (columns f_1..f_N, N >= d) is a unit-norm tight frame (UNTF) if
     ||f_i|| = 1 for every i   and   F F^T = (N/d) I_d.
@@ -250,6 +250,15 @@ def retract_parseval(G):
     return math.sqrt(alpha) * ((V * w.rsqrt()) @ V.T) @ G
 
 
+# The experiment scripts and job lists select POISE by its working name 'isotropyadam'; both names are accepted.
+_LEGACY_METHODS = {'isotropyadam': 'poise', 'isotropyadam_naive': 'poise_naive', 'frameadam': 'poise'}
+
+
+def canonical_method(method):
+    """Map a method name, including the working names used in the experiments, to its canonical name."""
+    return _LEGACY_METHODS.get(method, method)
+
+
 # ----------------------------------------------------------------------------------------------
 # optimizers for frame parameters (shape d x N); all other parameters go to a plain optimizer
 # ----------------------------------------------------------------------------------------------
@@ -258,9 +267,9 @@ class FrameOptimizer(torch.optim.Optimizer):
     """Optimizer for frame-constrained matrices.
 
     method:
-      'isotropyadam'  : Riemannian Adam on the UNTF manifold, projected momentum, per-column second moment,
+      'poise'  : Riemannian Adam on the UNTF manifold, projected momentum, per-column second moment,
                      metric-consistent projection of the preconditioned direction, Tyler retraction  (ours)
-      'isotropyadam_naive' : same but Frobenius projection of the column-scaled momentum
+      'poise_naive' : same but Frobenius projection of the column-scaled momentum
       'radam'      : Riemannian Adam with a scalar second moment (Becigneul-Ganea style) on the UNTF manifold
       'radam_notransport' : radam without momentum transport (momentum kept in ambient space, projected at use)
       'rsgd'       : Riemannian SGD with (projected) heavy-ball momentum on the UNTF manifold
@@ -270,9 +279,9 @@ class FrameOptimizer(torch.optim.Optimizer):
       'parseval'   : Riemannian Adam on the scaled Stiefel manifold (tightness only; scalar second moment)
     """
 
-    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='isotropyadam', momentum=0.9,
+    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='poise', momentum=0.9,
                  weight_decay=0.0, cg_tol=1e-10, tyler_tol=1e-11):
-        defaults = dict(lr=lr, betas=betas, eps=eps, method=method, momentum=momentum, weight_decay=weight_decay,
+        defaults = dict(lr=lr, betas=betas, eps=eps, method=canonical_method(method), momentum=momentum, weight_decay=weight_decay,
                         cg_tol=cg_tol, tyler_tol=tyler_tol)
         super().__init__(params, defaults)
         self.stats = {'cg_iters': 0, 'tyler_iters': 0, 'steps': 0}
@@ -284,7 +293,7 @@ class FrameOptimizer(torch.optim.Optimizer):
             with torch.enable_grad():
                 loss = closure()
         for group in self.param_groups:
-            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], group['method']
+            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], canonical_method(group['method'])
             for p in group['params']:
                 if p.grad is None:
                     continue
@@ -295,7 +304,7 @@ class FrameOptimizer(torch.optim.Optimizer):
                 if not st:
                     st['t'] = 0
                     st['m'] = torch.zeros_like(F)
-                    st['v'] = torch.zeros(N, dtype=F.dtype, device=F.device) if method in ('isotropyadam', 'isotropyadam_naive', 'oblique') else (
+                    st['v'] = torch.zeros(N, dtype=F.dtype, device=F.device) if method in ('poise', 'poise_naive', 'oblique') else (
                         torch.zeros_like(F) if method in ('projadam', 'altadam') else torch.zeros((), dtype=F.dtype, device=F.device))
                     st['S'] = None
                     st['Q'] = None
@@ -357,7 +366,7 @@ class FrameOptimizer(torch.optim.Optimizer):
                     else:
                         st['v'] = b2 * st['v'] + (1 - b2) * (g * g).sum(0) / d
                         w = (st['v'] / bc2).sqrt() + eps
-                        if method == 'isotropyadam':
+                        if method == 'poise':
                             u, _, it2 = proj_w(F, (mt / bc1) / w, w, None, tol=group['cg_tol'])
                         else:
                             u, _, it2 = proj(F, (mt / bc1) / w, None, tol=group['cg_tol'])
@@ -462,21 +471,21 @@ def tyler_newton_fixed(G, iters=3, ns_iters=8):
     return F / F.norm(dim=0, keepdim=True)
 
 
-class FastIsotropyAdam(torch.optim.Optimizer):
-    """GPU-friendly IsotropyAdam (naive projection of the column-scaled momentum) and its scalar / SGD variants.
+class FastPOISE(torch.optim.Optimizer):
+    """GPU-friendly POISE (naive projection of the column-scaled momentum) and its scalar / SGD variants.
 
-    method: 'isotropyadam' (per-column second moment), 'radam' (scalar second moment), 'rsgd' (heavy ball),
+    method: 'poise' (per-column second moment), 'radam' (scalar second moment), 'rsgd' (heavy ball),
             'projadam' (Euclidean Adam step, then Newton-Tyler retraction)."""
 
-    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='isotropyadam', momentum=0.9,
+    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='poise', momentum=0.9,
                  newton_iters=3, dtype=torch.float64):
-        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=method, momentum=momentum,
+        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=canonical_method(method), momentum=momentum,
                                       newton_iters=newton_iters, dtype=dtype))
 
     @torch.no_grad()
     def step(self, closure=None):
         for group in self.param_groups:
-            lr, (b1, b2), eps, method, dt = group['lr'], group['betas'], group['eps'], group['method'], group['dtype']
+            lr, (b1, b2), eps, method, dt = group['lr'], group['betas'], group['eps'], canonical_method(group['method']), group['dtype']
             for p in group['params']:
                 if p.grad is None:
                     continue
@@ -487,7 +496,7 @@ class FastIsotropyAdam(torch.optim.Optimizer):
                 if not st:
                     st['t'] = 0
                     st['m'] = torch.zeros_like(F)
-                    st['v'] = torch.zeros(N, dtype=dt, device=F.device) if method == 'isotropyadam' else (
+                    st['v'] = torch.zeros(N, dtype=dt, device=F.device) if method == 'poise' else (
                         torch.zeros_like(F) if method == 'projadam' else torch.zeros((), dtype=dt, device=F.device))
                 st['t'] += 1
                 t = st['t']
@@ -504,7 +513,7 @@ class FastIsotropyAdam(torch.optim.Optimizer):
                         u = m
                     else:
                         m = b1 * m + (1 - b1) * g
-                        if method == 'isotropyadam':
+                        if method == 'poise':
                             st['v'] = b2 * st['v'] + (1 - b2) * (g * g).sum(0) / d
                             u = proj_dense(F, (m / bc1) / ((st['v'] / bc2).sqrt() + eps))
                         else:
@@ -516,7 +525,7 @@ class FastIsotropyAdam(torch.optim.Optimizer):
 
 
 # ----------------------------------------------------------------------------------------------
-# factorize-once projector and a lean IsotropyAdam step (CPU, float64)
+# factorize-once projector and a lean POISE step (CPU, float64)
 # ----------------------------------------------------------------------------------------------
 
 class Projector:
@@ -566,19 +575,19 @@ def tyler_newton_lean(G, iters=2, tol=1e-12):
     return F
 
 
-class LeanIsotropyAdam(torch.optim.Optimizer):
+class LeanPOISE(torch.optim.Optimizer):
     """CPU float64 implementation used in the experiments.
 
-    method: 'isotropyadam' (ours: transported momentum, per-column second moment, projected column-scaled direction),
+    method: 'poise' (ours: transported momentum, per-column second moment, projected column-scaled direction),
             'radam' (scalar second moment), 'rsgd' (heavy-ball momentum), 'projadam' (Euclidean Adam, then retraction)."""
 
-    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='isotropyadam', momentum=0.9):
-        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=method, momentum=momentum))
+    def __init__(self, params, lr=1e-3, betas=(0.9, 0.999), eps=1e-8, method='poise', momentum=0.9):
+        super().__init__(params, dict(lr=lr, betas=betas, eps=eps, method=canonical_method(method), momentum=momentum))
 
     @torch.no_grad()
     def step(self, closure=None):
         for group in self.param_groups:
-            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], group['method']
+            lr, (b1, b2), eps, method = group['lr'], group['betas'], group['eps'], canonical_method(group['method'])
             for p in group['params']:
                 if p.grad is None:
                     continue
@@ -589,7 +598,7 @@ class LeanIsotropyAdam(torch.optim.Optimizer):
                 if not st:
                     st['t'] = 0
                     st['m'] = torch.zeros_like(F)
-                    st['v'] = torch.zeros(N, dtype=F.dtype) if method == 'isotropyadam' else (
+                    st['v'] = torch.zeros(N, dtype=F.dtype) if method == 'poise' else (
                         torch.zeros_like(F) if method == 'projadam' else torch.zeros((), dtype=F.dtype))
                 st['t'] += 1
                 t = st['t']
@@ -606,7 +615,7 @@ class LeanIsotropyAdam(torch.optim.Optimizer):
                         u = m
                     else:
                         m = b1 * mt + (1 - b1) * g
-                        if method == 'isotropyadam':
+                        if method == 'poise':
                             st['v'] = b2 * st['v'] + (1 - b2) * (g * g).sum(0) / d
                             u = Pj((m / bc1) / ((st['v'] / bc2).sqrt() + eps))
                         else:
@@ -618,11 +627,11 @@ class LeanIsotropyAdam(torch.optim.Optimizer):
 
 
 def design_frame(d, N, iters=2000, lr=3e-3, generator=None, p0=20.0, p1=2000.0):
-    """A low-coherence unit-norm tight frame (Grassmannian-type) computed with IsotropyAdam on the annealed
+    """A low-coherence unit-norm tight frame (Grassmannian-type) computed with POISE on the annealed
     log-sum-exp of the squared inner products."""
     F0 = random_untf(d, N, generator=generator)
     F = torch.nn.Parameter(F0.clone())
-    opt = LeanIsotropyAdam([F], lr=lr, method='isotropyadam')
+    opt = LeanPOISE([F], lr=lr, method='poise')
     iu = torch.triu_indices(N, N, 1)
     for t in range(iters):
         p = p0 * (p1 / p0) ** (t / max(1, iters - 1))

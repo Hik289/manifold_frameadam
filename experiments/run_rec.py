@@ -12,7 +12,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from isotropyadam.core import FrameOptimizer, random_untf, feasibility, penalty, coherence
+from poise.core import FrameOptimizer, random_untf, feasibility, penalty, coherence
 
 DATA = os.environ.get('REC_DATA', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data'))
 

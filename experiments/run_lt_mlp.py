@@ -10,7 +10,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from isotropyadam.core import FrameOptimizer, FastIsotropyAdam, LeanIsotropyAdam, design_frame, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
+from poise.core import FrameOptimizer, FastPOISE, LeanPOISE, design_frame, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
 from run_erasure import load
 
 
@@ -117,7 +117,7 @@ def main():
         if a.hopt in ('adam', 'penalty'):
             opts.append(torch.optim.Adam([frame], lr=a.hlr))
         elif a.head == 'untf' and a.hopt in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
-            opts.append(LeanIsotropyAdam([frame], lr=a.hlr, method=a.hopt))
+            opts.append(LeanPOISE([frame], lr=a.hlr, method=a.hopt))
         else:
             method = {'cosine': 'oblique', 'parseval': 'parseval'}.get(a.head, a.hopt)
             opts.append(FrameOptimizer([frame], lr=a.hlr, method=method))

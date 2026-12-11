@@ -8,7 +8,7 @@ import sys, os, math, time, json, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))  # use the package without installing it
 import torch
-from isotropyadam.core import *
+from poise.core import *
 
 
 def lse_coh(F, p):

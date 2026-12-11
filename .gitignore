@@ -29,3 +29,6 @@ analysis/out/
 *.npy
 *.pdf
 *.tex
+
+# TikZ build directory of assets/draw_overview.py
+assets/_build/

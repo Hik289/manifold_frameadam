@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import numpy as np
 import torch
 import torch.nn.functional as Fnn
-from isotropyadam.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
+from poise.core import FrameOptimizer, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
 
 
 def main():

@@ -51,7 +51,7 @@ for m, name in ROWS:
 
 
 def gain(k, fmt):
-    """change of IsotropyAdam against Riemannian Adam: a factor for the speed columns, a relative change otherwise;
+    """change of POISE against Riemannian Adam: a factor for the speed columns, a relative change otherwise;
     green when it is a gain of more than 3%, grey when the two are within 3%."""
     a, b = shown('isotropyadam', k, fmt), shown('radam', k, fmt)
     if k == 't90':
@@ -72,7 +72,7 @@ gains = ' & '.join(gain(k, f) for k, _, f in COLS)
 tex = r"""\begin{table*}[t]
 \centering
 \colortables
-\caption{\textbf{Five optimizers on $\M$.} Planted head ($d=16$, $K=48$, $\rho=1000$): rare-class test accuracy (\%)
+\caption{\textbf{Five optimizers on $\M$.} Planted head ($d=16$, $N=48$, $\rho=1000$): rare-class test accuracy (\%)
 at epochs 20 and 2000, and epochs until it reaches 90\% of the best. Drifting rare classes: rare-class accuracy (\%) when
 their inputs rotate by $\omega$ radians per epoch. Word embeddings: mean Spearman correlation ($\times100$) at epochs 20 and
 2000. CIFAR-100-LT: test accuracy (\%) on all and few-shot classes. Last row: gain over Riemannian Adam (green: above 3\%).}

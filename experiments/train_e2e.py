@@ -15,7 +15,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
 from cifar_lt import load_cifar, long_tail_indices, GPUData, ResNet32
-from isotropyadam.core import FrameOptimizer, FastIsotropyAdam, LeanIsotropyAdam, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
+from poise.core import FrameOptimizer, FastPOISE, LeanPOISE, random_untf, tyler_retract, feasibility, penalty, coherence, frame_gap
 
 
 class Head(nn.Module):
@@ -92,9 +92,9 @@ def main():
                 hopts.append(torch.optim.Adam([head.frame], lr=a.hlr))
             elif a.head == 'untf' and a.hopt in ('isotropyadam', 'radam', 'rsgd', 'projadam'):
                 if a.fast:   # GPU path (dense frame-Laplacian solves, fixed Newton steps), float64
-                    hopts.append(FastIsotropyAdam([head.frame], lr=a.hlr, method=a.hopt, dtype=torch.float64))
+                    hopts.append(FastPOISE([head.frame], lr=a.hlr, method=a.hopt, dtype=torch.float64))
                 else:
-                    hopts.append(LeanIsotropyAdam([head.frame], lr=a.hlr, method=a.hopt))
+                    hopts.append(LeanPOISE([head.frame], lr=a.hlr, method=a.hopt))
             else:
                 method = {'cosine': 'oblique', 'parseval': 'parseval'}.get(a.head, a.hopt)
                 hopts.append(FrameOptimizer([head.frame], lr=a.hlr, method=method))

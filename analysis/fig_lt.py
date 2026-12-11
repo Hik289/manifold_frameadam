@@ -32,7 +32,7 @@ for k, f in heads:
         continue
     avail.append(k)
     e = np.array([r['epoch'] for r in L]); y = smooth(100 * np.array([r['few'] for r in L]))
-    lab = {'projadam': r'Projected Adam on $\mathcal{M}$', 'isotropyadam': r'IsotropyAdam on $\mathcal{M}$ (ours)'}.get(k, NAME[k])
+    lab = {'projadam': r'Projected Adam on $\mathcal{M}$', 'isotropyadam': r'POISE on $\mathcal{M}$ (ours)'}.get(k, NAME[k])
     ax.plot(e, y, color=COLOR[k], lw=1.7 if k == 'isotropyadam' else 1.1, label=lab, zorder=3 if k == 'isotropyadam' else 2)
 ax.set_xlim(0, 2000); ax.set_ylim(0, 15)
 ax.set_xlabel('epoch'); ax.set_ylabel('few-shot accuracy (%)')
@@ -44,7 +44,7 @@ for k in ['linear', 'cosine', 'rsgd', 'isotropyadam']:
     if not m:
         continue
     D = json.load(open('results/raw/ltm5/' + m['file'])); L = D['log']
-    lab = {'rsgd': r'Riemannian SGD on $\mathcal{M}$', 'isotropyadam': r'IsotropyAdam on $\mathcal{M}$ (ours)'}.get(k, NAME[k])
+    lab = {'rsgd': r'Riemannian SGD on $\mathcal{M}$', 'isotropyadam': r'POISE on $\mathcal{M}$ (ours)'}.get(k, NAME[k])
     ax.plot([r['epoch'] for r in L], [100 * r['minority'] for r in L], color=COLOR[k], lw=1.7 if k == 'isotropyadam' else 1.0,
             label=lab, zorder=3 if k == 'isotropyadam' else 2)
 ax.set_xscale('log'); ax.set_xlim(40, 2000); ax.set_ylim(0, 62)

@@ -1,7 +1,7 @@
 """Appendix tables of the imbalanced teacher (data/raw/teacher_sweep):
 tab:teacher-full  final rare-class accuracy and epochs to 90% of the best final rare-class accuracy, for every
                   K, imbalance ratio and both step sizes;
-tab:teacher-ablation  variants of IsotropyAdam at K=48 (step size 1e-2)."""
+tab:teacher-ablation  variants of POISE at N=48 (step size 1e-2)."""
 import json, glob
 
 
@@ -55,7 +55,7 @@ tab = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
        r'\label{tab:teacher-full}', r'\small', r'\setlength{\tabcolsep}{3.6pt}',
        r'\begin{tabular}{cc>{\columncolor{oursbg}}c*{4}{c}>{\columncolor{oursbg}}c*{4}{c}}', r'\toprule',
        r'\rowcolor{headbg} & & \multicolumn{5}{c}{final rare-class accuracy (\%)} & \multicolumn{5}{c}{epochs to 90\% of the best} \\',
-       r'\rowcolor{headbg} $K$ & $\rho$ & ' + ' & '.join(NAMES[m] for m in MAIN) + ' & ' + ' & '.join(NAMES[m] for m in MAIN) + r' \\',
+       r'\rowcolor{headbg} $N$ & $\rho$ & ' + ' & '.join(NAMES[m] for m in MAIN) + ' & ' + ' & '.join(NAMES[m] for m in MAIN) + r' \\',
        r'\midrule'] + rows + [r'\bottomrule', r'\end{tabular}', r'\end{table}']
 # ablation
 ab = []
@@ -72,7 +72,7 @@ for rho in [100, 1000]:
         ab.append(pre + '%d & %s & %.1f & %s & %s \\\\' % (rho, NAMES[m], 100 * L[-1]['tail_acc'], '%d' % t if t else r'$>2000$',
                                                              tex_sci(tight) if tight is not None and tight > 1e-5 else r'$<10^{-5}$'))
 tab2 = [r'\begin{table}[!htbp]', r'\centering', r'\colortables',
-        r'\caption{\textbf{Variants of \our{} on the planted head} ($K=48$, step size $10^{-2}$): final rare-class '
+        r'\caption{\textbf{Variants of \our{} on the planted head} ($N=48$, step size $10^{-2}$): final rare-class '
         r'accuracy (\%), epochs to 90\% of the best, and distance $\fnorm{FF^\top-\alpha I_d}$ from tightness.}',
         r'\label{tab:teacher-ablation}', r'\small', r'\setlength{\tabcolsep}{3.5pt}',
         r'\begin{tabular}{clccc}', r'\toprule',
@@ -83,7 +83,7 @@ open('out/appRes_teacher.tex', 'w').write(
     'Table~\\ref{tab:teacher-ablation} compares variants of \\our{} at both imbalance ratios (\\Cref{tab:ablation} shows $\\rho=1000$ with the accuracy after 20 epochs).\n\n' + '\n'.join(tab) + '\n\n' + '\n'.join(tab2) + '\n')
 print(len(rows), 'rows;', len(ab), 'ablation rows')
 
-# main-text ablation (K = 48, rho = 1000, step size 1e-2): each row changes one part of IsotropyAdam
+# main-text ablation (K = 48, rho = 1000, step size 1e-2): each row changes one part of POISE
 MAINAB = [('isotropyadam', r'\textbf{\our{} (ours)}'),
           None, ('radam', r'one scalar (R-Adam)'), ('projadam', r'per entry, retraction'),
           ('altadam', r'per entry, one round'),

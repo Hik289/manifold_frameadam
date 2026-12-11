@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "isotropyadam"
+name = "poise"
 version = "1.0.0"
-description = "IsotropyAdam: adaptive optimization of unit-norm weights in isotropic position"
+description = "POISE: adaptive optimization of unit-norm weights in isotropic position"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -17,7 +17,7 @@ test = ["pytest>=7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["isotropyadam*"]
+include = ["poise*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

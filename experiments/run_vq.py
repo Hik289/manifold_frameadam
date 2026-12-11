@@ -15,7 +15,7 @@ the same encoder, decoder and losses and differs only in the geometry of the cod
   projadam   unit-norm tight frame; Adam step on the entries, then the radial isotropic retraction
   radam      unit-norm tight frame; Riemannian Adam with one scalar second moment
   rsgd       unit-norm tight frame; Riemannian SGD with heavy-ball momentum
-  isotropyadam  unit-norm tight frame; IsotropyAdam (ours)
+  isotropyadam  unit-norm tight frame; POISE (ours), selected by its working name
 
 For all methods except euclid/ema/ema_reset the encodings are normalized to unit length and the code with the
 largest inner product is selected.
@@ -27,7 +27,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from isotropyadam.core import FastIsotropyAdam, random_untf, penalty, coherence, frame_gap
+from poise.core import FastPOISE, random_untf, penalty, coherence, frame_gap
 from run_erasure import load
 
 UNTF_OPT = ('isotropyadam', 'radam', 'rsgd', 'projadam')
@@ -264,7 +264,7 @@ def main():
     elif a.method == 'parseval':
         copt = ParsevalAdam(q.C, a.clr)
     elif a.method in UNTF_OPT:
-        copt = FastIsotropyAdam([q.C], lr=a.clr, method=a.method, dtype=getattr(torch, a.fdtype))
+        copt = FastPOISE([q.C], lr=a.clr, method=a.method, dtype=getattr(torch, a.fdtype))
     groups = [(g, g['lr']) for g in opt.param_groups] + ([(g, g['lr']) for g in copt.param_groups] if copt else [])
     n = Xtr.shape[0]
     spe = math.ceil(n / a.bs)

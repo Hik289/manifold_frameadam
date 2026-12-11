@@ -159,7 +159,7 @@ for w in trates:
     print('rare drift', w, {m: (round(v[1][0], 1), v[0]) for m, v in best.items()})
     if (w, 'isotropyadam') in RT and (w, 'radam') in RT:
         common = sorted(set(RT[(w, 'isotropyadam')]) & set(RT[(w, 'radam')]))
-        print('   matched step sizes, IsotropyAdam - RAdam:', ['%g:%+.1f' % (lr, RT[(w, 'isotropyadam')][lr][0] - RT[(w, 'radam')][lr][0]) for lr in common])
+        print('   matched step sizes, POISE - RAdam:', ['%g:%+.1f' % (lr, RT[(w, 'isotropyadam')][lr][0] - RT[(w, 'radam')][lr][0]) for lr in common])
 
 # ------------------------------------------------------------------ word embeddings
 G = collections.defaultdict(list)
@@ -220,7 +220,7 @@ C = [('r100_linear', 'Linear head', '', 'SGD with the backbone'),
      ('r100_untf_rsgd_0.1', 'Riemannian SGD on $\\M$', '0.1', ''),
      ('r100_untf_projadam', 'Projected Adam on $\\M$', '1e-3', ''),
      ('r100_untf_radam_3e-3', 'Riemannian Adam on $\\M$', '3e-3', ''),
-     ('r100_untf_isotropyadam', '\\our{} on $\\M$ (first round)', '3e-4', ''),
+     ('r100_untf_isotropyadam', '\\our{} on $\\M$ (smaller step)', '3e-4', ''),
      ('r100_untf_isotropyadam_3e-3', '\\our{} on $\\M$ (ours)', '3e-3', '')]
 res = {}
 for f, lab, lr, _ in C:

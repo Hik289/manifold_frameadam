@@ -14,7 +14,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fnn
-from isotropyadam.core import FastIsotropyAdam, random_untf, penalty, coherence
+from poise.core import FastPOISE, random_untf, penalty, coherence
 from run_vq import ObliqueAdam, ParsevalAdam
 
 DATA = os.environ.get('REC_DATA', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data'))
@@ -129,7 +129,7 @@ def main():
     elif a.method == 'parseval':
         qopt = ParsevalAdam(Q, a.lr)
     else:
-        qopt = FastIsotropyAdam([Q], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))
+        qopt = FastPOISE([Q], lr=a.lr, method=a.method, dtype=getattr(torch, a.fdtype))
 
     def items():
         return Q / Q.norm(dim=0, keepdim=True) if a.method == 'cosine' else Q

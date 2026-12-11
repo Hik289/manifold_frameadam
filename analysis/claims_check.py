@@ -37,7 +37,7 @@ def t90(L, b):
     return next((r['epoch'] for r in L if r['tail_acc'] >= 0.9 * b), None)
 
 
-check('teacher K=48 rho=1000 IsotropyAdam rare acc at epoch 20 (%)', 100 * at(runs[(48, 1000, 'isotropyadam', LR)], 20), 47.6, 0.05)
+check('teacher K=48 rho=1000 POISE rare acc at epoch 20 (%)', 100 * at(runs[(48, 1000, 'isotropyadam', LR)], 20), 47.6, 0.05)
 check('teacher K=48 rho=1000 scalar R-Adam at epoch 20 (%)', 100 * at(runs[(48, 1000, 'radam', LR)], 20), 11.0, 0.05)
 check('teacher K=48 rho=1000 R-SGD at epoch 20 (%)', 100 * at(runs[(48, 1000, 'rsgd', LR)], 20), 1.1, 0.05)
 first, ratios_ra, ratios_sgd, spread, proj_loss = 0, [], [], [], []
@@ -53,9 +53,9 @@ for K in [24, 48, 96]:
         if rho == 1000:
             best = max(100 * runs[(K, rho, m, LR)][-1]['tail_acc'] for m in MAIN)
             proj_loss.append(best - 100 * runs[(K, rho, 'projadam', LR)][-1]['tail_acc'])
-check('teacher: IsotropyAdam first or tied in all six imbalanced settings', first, 6, 0)
-check_range('teacher: epochs ratio scalar R-Adam / IsotropyAdam', min(ratios_ra), max(ratios_ra), 1.43, 2.0, 0.01)
-check_range('teacher: epochs ratio R-SGD / IsotropyAdam', min(ratios_sgd), max(ratios_sgd), 4.5, 21.5, 0.01)
+check('teacher: POISE first or tied in all six imbalanced settings', first, 6, 0)
+check_range('teacher: epochs ratio scalar R-Adam / POISE', min(ratios_ra), max(ratios_ra), 1.43, 2.0, 0.01)
+check_range('teacher: epochs ratio R-SGD / POISE', min(ratios_sgd), max(ratios_sgd), 4.5, 21.5, 0.01)
 check('teacher: final spread of the four non-entrywise methods below 2 points', float(max(spread) < 2.0), 1.0, 0)
 check_range('teacher: projected Adam loss at rho=1000 (points)', min(proj_loss), max(proj_loss), 8.08, 23.93, 0.01)
 # ablation (Table 2)
@@ -78,11 +78,11 @@ check('curvature: normal part of the second difference below 0.41 kappa_F', math
 DS = json.load(open('results/speed_summary.json'))['drift']
 r1 = lambda x: round(x, 1)
 g = [r1(DS[w][m]['best']) for w in DS for m in ['isotropyadam', 'radam']]
-check_range('global drift: IsotropyAdam and R-Adam keep between', min(g), max(g), 74.6, 76.7, 0.001)
+check_range('global drift: POISE and R-Adam keep between', min(g), max(g), 74.6, 76.7, 0.001)
 check('global drift: R-SGD at omega 0.1', r1(DS['0.1']['rsgd']['best']), 40.2, 0.001)
 check('global drift: penalty at omega 0.1', r1(DS['0.1']['penalty']['best']), 47.6, 0.001)
 gp = [DS[w]['isotropyadam']['best'] - DS[w]['projadam']['best'] for w in DS]
-check_range('global drift: projected Adam below IsotropyAdam ("7 to 15")', round(min(gp)), round(max(gp)), 7, 15, 0)
+check_range('global drift: projected Adam below POISE ("7 to 15")', round(min(gp)), round(max(gp)), 7, 15, 0)
 TL = {}
 for f in glob.glob(f'{R}/teacher_tail/*.json'):
     D = json.load(open(f)); a = D['args']
@@ -92,17 +92,17 @@ for f in glob.glob(f'{R}/teacher_tail/*.json'):
     TL[(a['drift'], a['method'], a['lr'])] = r1(100 * sum(ev) / len(ev))
 bst = lambda w, m: max(v for (ww, mm, lr), v in TL.items() if ww == w and mm == m)
 for w in [0.03, 0.1]:
-    check('rare drift %g: IsotropyAdam the most accurate' % w,
+    check('rare drift %g: POISE the most accurate' % w,
           float(all(bst(w, 'isotropyadam') > bst(w, m) for m in ['radam', 'rsgd', 'penalty', 'projadam'])), 1.0, 0)
 for m, exp in [('radam', (1.2, 0.9)), ('rsgd', (4.0, 5.1)), ('projadam', (12.5, 15.3)), ('penalty', (8.3, 38.7))]:
     for w, e in zip([0.03, 0.1], exp):
         check('rare drift %g: lead over %s' % (w, m), bst(w, 'isotropyadam') - bst(w, m), e, 0.001)
 v01 = [bst(0.01, m) for m in ['isotropyadam', 'radam', 'rsgd', 'penalty']]
 check('rare drift 0.01: four methods within 0.8 points', max(v01) - min(v01), 0.8, 0.001)
-check('rare drift 0.01: R-Adam ahead of IsotropyAdam by 0.4', bst(0.01, 'radam') - bst(0.01, 'isotropyadam'), 0.4, 0.001)
+check('rare drift 0.01: R-Adam ahead of POISE by 0.4', bst(0.01, 'radam') - bst(0.01, 'isotropyadam'), 0.4, 0.001)
 md = [v - TL[(w, 'radam', lr)] for (w, m, lr), v in TL.items() if m == 'isotropyadam' and (w, 'radam', lr) in TL]
 check('rare drift: matched step sizes compared', len(md), 15, 0)
-check('rare drift: IsotropyAdam ahead at matched step sizes', sum(x > 0 for x in md), 11, 0)
+check('rare drift: POISE ahead at matched step sizes', sum(x > 0 for x in md), 11, 0)
 check('rare drift: largest lead at a matched step size', max(md), 3.3, 0.001)
 
 # ---------------------------------------------------------------- long-tailed classification (Section 5.2)
@@ -125,16 +125,16 @@ def cf(k, g):
     return 100 * c100(CF[k])[-1][g]
 
 
-check('CIFAR: IsotropyAdam minus linear, all classes (points)', cf('isotropyadam', 'acc') - cf('linear', 'acc'), 3.09)
+check('CIFAR: POISE minus linear, all classes (points)', cf('isotropyadam', 'acc') - cf('linear', 'acc'), 3.09)
 check('CIFAR: relative gain over linear (%)', 100 * (cf('isotropyadam', 'acc') / cf('linear', 'acc') - 1), 8.2, 0.05)
 check('CIFAR: linear few-shot (%)', cf('linear', 'few'), 4.77)
-check('CIFAR: IsotropyAdam few-shot (%)', cf('isotropyadam', 'few'), 10.07)
-check('CIFAR: IsotropyAdam minus fixed random frame', cf('isotropyadam', 'acc') - cf('fixed', 'acc'), 1.33)
-check('CIFAR: IsotropyAdam minus fixed designed frame', cf('isotropyadam', 'acc') - cf('designed', 'acc'), 2.00)
-check('CIFAR: cosine minus IsotropyAdam', cf('cosine', 'acc') - cf('isotropyadam', 'acc'), 0.46)
+check('CIFAR: POISE few-shot (%)', cf('isotropyadam', 'few'), 10.07)
+check('CIFAR: POISE minus fixed random frame', cf('isotropyadam', 'acc') - cf('fixed', 'acc'), 1.33)
+check('CIFAR: POISE minus fixed designed frame', cf('isotropyadam', 'acc') - cf('designed', 'acc'), 2.00)
+check('CIFAR: cosine minus POISE', cf('cosine', 'acc') - cf('isotropyadam', 'acc'), 0.46)
 five = [cf(k, 'acc') for k in ['isotropyadam', 'radam', 'rsgd', 'penalty', 'projadam']]
 check('CIFAR: five optimizers on M within 0.84 points', max(five) - min(five), 0.84)
-check('CIFAR: two runs of IsotropyAdam differ by 0.18 points', cf('isotropyadam', 'acc') - cf('isotropyadam_first', 'acc'), 0.18)
+check('CIFAR: two runs of POISE differ by 0.18 points', cf('isotropyadam', 'acc') - cf('isotropyadam_first', 'acc'), 0.18)
 bal = ['cosine', 'parseval', 'fixed', 'designed', 'penalty', 'rsgd', 'projadam', 'radam', 'isotropyadam', 'isotropyadam_first']
 g_all = [cf(k, 'acc') - cf('linear', 'acc') for k in bal]
 g_few = [cf(k, 'few') - cf('linear', 'few') for k in bal]
@@ -145,7 +145,7 @@ check('CIFAR appendix: balanced heads end within 14% of their best few-shot accu
 r10 = {k: 100 * c100(k)[-1]['acc'] for k in ['r10_linear', 'r10_cosine', 'r10_untf_isotropyadam', 'r10_untf_isotropyadam_3e-3']}
 v = [r10['r10_linear'], r10['r10_cosine'], r10['r10_untf_isotropyadam_3e-3']]
 check('CIFAR rho=10: three heads within 0.18 points', max(v) - min(v), 0.18)
-check('CIFAR rho=10: IsotropyAdam 3e-4 below linear by 0.85', r10['r10_linear'] - r10['r10_untf_isotropyadam'], 0.85)
+check('CIFAR rho=10: POISE 3e-4 below linear by 0.85', r10['r10_linear'] - r10['r10_untf_isotropyadam'], 0.85)
 lin = c100('r100_linear')
 best_ep = max(lin, key=lambda r: r['few'])['epoch']
 check('CIFAR: linear few-shot peaks at epoch 1150', best_ep, 1150, 0)
@@ -158,9 +158,9 @@ gains = [100 * (fm[k]['acc'] - fm['linear']['acc']) for k in bal]
 rare = [100 * (fm[k]['minority'] - fm['linear']['minority']) for k in bal]
 check_range('F-MNIST: gain of balanced heads, all classes', min(gains), max(gains), 3.66, 5.88)
 check_range('F-MNIST: gain of balanced heads, rare classes', min(rare), max(rare), 3.88, 7.72)
-check('F-MNIST: IsotropyAdam gain, all', 100 * (fm['isotropyadam']['acc'] - fm['linear']['acc']), 4.15)
-check('F-MNIST: IsotropyAdam gain, rare', 100 * (fm['isotropyadam']['minority'] - fm['linear']['minority']), 5.96)
-check('F-MNIST: IsotropyAdam below Riemannian SGD by 1.73', 100 * (fm['rsgd']['acc'] - fm['isotropyadam']['acc']), 1.73)
+check('F-MNIST: POISE gain, all', 100 * (fm['isotropyadam']['acc'] - fm['linear']['acc']), 4.15)
+check('F-MNIST: POISE gain, rare', 100 * (fm['isotropyadam']['minority'] - fm['linear']['minority']), 5.96)
+check('F-MNIST: POISE below Riemannian SGD by 1.73', 100 * (fm['rsgd']['acc'] - fm['isotropyadam']['acc']), 1.73)
 ok50 = 1.0
 for k in bal:
     L = json.load(open(f'{R}/ltm5/' + fm[k]['file']))['log']
@@ -180,7 +180,7 @@ for s in ['fmnist_step200', 'mnist_step200']:
 # ---------------------------------------------------------------- frame design (Section 5.3)
 st = json.load(open('results/design_stats.json'))
 check('design: Riemannian methods and penalty within 2.1%', max(st[k]['mx'] for k in ['isotropyadam_naive', 'rsgd', 'radam', 'penalty']), 2.09, 0.01)
-check('design: IsotropyAdam attains Welch bound on 5/5 ETF pairs', st['isotropyadam_naive']['etf'], 5, 0)
+check('design: POISE attains Welch bound on 5/5 ETF pairs', st['isotropyadam_naive']['etf'], 5, 0)
 check('design: entrywise methods up to 4.5% short', max(st['projadam']['mx'], st['altadam']['mx']), 4.52, 0.01)
 check('design: entrywise methods miss every ETF', st['projadam']['etf'] + st['altadam']['etf'], 0, 0)
 check('design: alternating projection up to 8.5% worse', st['apm']['mx'], 8.48, 0.01)

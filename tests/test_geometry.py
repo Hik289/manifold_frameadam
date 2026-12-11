@@ -4,8 +4,8 @@ import math
 import pytest
 import torch
 
-from isotropyadam import feasibility, frame_gap, harmonic_untf, proj, proj_w, random_untf, tyler_retract, tyler_retract_newton
-from isotropyadam.core import col_dots, sym
+from poise import feasibility, frame_gap, harmonic_untf, proj, proj_w, random_untf, tyler_retract, tyler_retract_newton
+from poise.core import col_dots, sym
 
 SIZES = [(3, 5), (6, 13), (16, 37)]
 
