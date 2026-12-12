@@ -19,7 +19,6 @@ dist/
 data/*
 !data/README.md
 runs/
-analysis/out/
 *.log
 *.pt
 !experiments/designed_4x10.pt
@@ -29,6 +28,3 @@ analysis/out/
 *.npy
 *.pdf
 *.tex
-
-# TikZ build directory of assets/draw_overview.py
-assets/_build/
