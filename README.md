@@ -11,12 +11,11 @@
 [Method](#-method) · [Results](#-results) · [Installation](#-installation) · [Quick Start](#-quick-start) ·
 [Reproducing](#-reproducing-the-experiments) · [Tests](#-tests)
 
-<img src="assets/poise_overview.png" width="100%" alt="POISE overview: unit-norm tight frames and the frame gap, one second moment per column, and one step on the manifold">
+<img src="assets/poise_overview.png" width="100%" alt="One iteration of POISE: a frame on the manifold, the tangent projection, the per-column scaling and the Tyler retraction, with the frame gap below">
 
-<sub><b>(a)</b> Unit-norm tight frames and their frame gap γ, which controls every step. <b>(b)</b> One second
-moment for the whole matrix, as in Riemannian Adam, keeps rare classes slow; one per column, as in POISE, does not.
-<b>(c)</b> One step of POISE: one linear solve projects the gradient, and Tyler's retraction returns the step to the
-set in 3 to 5 Newton steps.</sub>
+<sub>One iteration of POISE. The gradient is projected onto the tangent space by one linear solve, every column is
+scaled by its own second moment, and Tyler's retraction returns the step to the set in three to five Newton steps.
+One number, the frame gap γ (bottom), controls all four steps.</sub>
 
 </div>
 
