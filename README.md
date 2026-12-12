@@ -11,6 +11,13 @@
 [Method](#-method) · [Results](#-results) · [Installation](#-installation) · [Quick Start](#-quick-start) ·
 [Reproducing](#-reproducing-the-experiments) · [Tests](#-tests)
 
+<img src="assets/poise_overview.png" width="100%" alt="POISE overview: unit-norm tight frames and the frame gap, one second moment per column, and one step on the manifold">
+
+<sub><b>(a)</b> Unit-norm tight frames and their frame gap γ, which controls every step. <b>(b)</b> One second
+moment for the whole matrix, as in Riemannian Adam, keeps rare classes slow; one per column, as in POISE, does not.
+<b>(c)</b> One step of POISE: one linear solve projects the gradient, and Tyler's retraction returns the step to the
+set in 3 to 5 Newton steps.</sub>
+
 </div>
 
 > A classifier head trained on long-tailed data gives frequent classes long vectors and lets rare classes collapse
@@ -228,6 +235,7 @@ loss decreases.
 ├── scripts/                    # prepare_data.py, run_jobs.py, reproduce.sh
 ├── examples/quickstart.py
 ├── tests/
+├── assets/poise_overview.png   # the overview figure above
 └── data/README.md              # expected layout of the datasets
 ```
 
