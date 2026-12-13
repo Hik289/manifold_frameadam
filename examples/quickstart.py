@@ -1,9 +1,9 @@
-"""Quick start: train a classifier head on the set of unit-norm tight frames (CPU, under a minute).
+"""Quick start: train a classifier head on the set of unit-norm tight frames (a few seconds on a CPU).
 
-Inputs come from a planted head: x = s * f*_y + noise, where the class vectors f*_1, ..., f*_K form a unit-norm tight
-frame in R^d and the class frequencies fall exponentially (ratio 100). The head F in R^{d x K} starts at a random
+Inputs come from a planted head: x = s * f*_y + noise, where the class vectors f*_1, ..., f*_N form a unit-norm tight
+frame in R^d and the class frequencies fall exponentially (ratio 100). The head F in R^{d x N} starts at a random
 unit-norm tight frame and is trained with POISE and with Riemannian Adam, which differs only in keeping one
-scalar second moment instead of one per class. The script prints the accuracy on the rarest third of the classes.
+scalar second moment instead of one per class. The script prints the test accuracy on the rarest third of the classes.
 """
 import os
 import sys
@@ -14,16 +14,16 @@ import torch.nn.functional as Fnn
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from poise import LeanPOISE, POISE, feasibility, random_untf  # noqa: E402
 
-d, K, ratio, n_max, scale = 8, 24, 100.0, 400, 4.0
+d, N, ratio, n_max, scale = 8, 24, 100.0, 400, 4.0
 g = torch.Generator().manual_seed(0)
-Fstar = random_untf(d, K, generator=g)                                    # planted class vectors
-counts = [max(2, round(n_max * ratio ** (-k / (K - 1)))) for k in range(K)]
+Fstar = random_untf(d, N, generator=g)                                    # planted class vectors
+counts = [max(2, round(n_max * ratio ** (-k / (N - 1)))) for k in range(N)]
 y = torch.cat([torch.full((c,), k) for k, c in enumerate(counts)])
 X = scale * Fstar[:, y].T + torch.randn(len(y), d, dtype=torch.float64, generator=g)
-yt = torch.arange(K).repeat_interleave(200)
+yt = torch.arange(N).repeat_interleave(200)
 Xt = scale * Fstar[:, yt].T + torch.randn(len(yt), d, dtype=torch.float64, generator=g)
-rare = yt >= 2 * K // 3
-F0 = random_untf(d, K, generator=g)
+rare = yt >= 2 * N // 3
+F0 = random_untf(d, N, generator=g)
 
 
 def run(make_opt, steps=300):
@@ -42,11 +42,11 @@ def run(make_opt, steps=300):
     return F.detach(), curve
 
 
-print(f"planted head: d={d}, K={K} classes, imbalance ratio {ratio:.0f}, {len(y)} training points")
+print(f"planted head: d={d}, N={N} classes, imbalance ratio {ratio:.0f}, {len(y)} training points")
+print(f"test accuracy (%) on the {N - 2 * N // 3} rarest classes; on M: largest constraint violation")
 print(f"{'optimizer':<18}" + "".join(f"{'step ' + str(t):>10}" for t in (10, 30, 100, 300)) + "     on M")
 for name, make in [("POISE", lambda p: POISE(p, lr=3e-2)),
                    ("Riemannian Adam", lambda p: LeanPOISE(p, lr=3e-2, method="radam"))]:
     F, curve = run(make)
     tight, norms = feasibility(F)
     print(f"{name:<18}" + "".join(f"{a:10.1f}" for _, a in curve) + f"    {max(tight, norms):.0e}")
-print("rare-class test accuracy (%) on the rarest third of the classes; 'on M' is the largest constraint violation")

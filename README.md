@@ -1,253 +1,327 @@
 <div align="center">
 
-# POISE: Adaptive Optimization of Unit-Norm Weights in Isotropic Position
+# POISE
 
-**A PyTorch implementation of POISE, an adaptive optimizer that keeps every weight matrix on the unit-norm tight frames.**
+### Adaptive Optimization of Unit-Norm Weights in Isotropic Position
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](#-installation)
-[![PyTorch 2.1+](https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C?logo=pytorch&logoColor=white)](#-installation)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+*An Adam-type optimizer whose iterates stay exactly on the set of unit-norm tight frames*
 
-[Method](#-method) · [Results](#-results) · [Installation](#-installation) · [Quick Start](#-quick-start) ·
-[Reproducing](#-reproducing-the-experiments) · [Tests](#-tests)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Hik289/manifold_frameadam/ci.yml?branch=main&style=flat-square&label=Tests)](https://github.com/Hik289/manifold_frameadam/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#installation)
+[![PyTorch 2.1+](https://img.shields.io/badge/PyTorch-2.1%2B-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](#installation)
+[![License: MIT](https://img.shields.io/badge/License-MIT-15803D?style=flat-square)](LICENSE)
 
-<img src="assets/poise_overview.png" width="100%" alt="One iteration of POISE on the unit-norm tight frames: the step in the tangent space, the Tyler map back to the set, and the four parts of an update: tangent projection, momentum transport, column scaling and the Newton–Tyler solve">
+[Overview](#overview) &nbsp;·&nbsp; [Method](#method) &nbsp;·&nbsp; [Results](#results) &nbsp;·&nbsp; [Installation](#installation) &nbsp;·&nbsp; [Quick Start](#quick-start) &nbsp;·&nbsp; [Reproduction](#reproducing-the-experiments)
 
-<sub>One iteration of POISE. Top: the step is taken in the tangent space at the current frame, and the Tyler map
-returns it to the set; while the frame gap γ is positive, this is a second-order retraction. Bottom: (a) the gradient
-is projected onto the tangent space by one linear solve, (b) the same projection carries the momentum over, (c) every
-column is divided by its own root mean square, and (d) three to five Newton steps compute the Tyler map.</sub>
+<br>
+
+<img src="assets/poise_overview.png" width="100%" alt="One iteration of POISE: a step in the tangent space, the Tyler map back to the set of unit-norm tight frames, and the four parts of an update (tangent projection, momentum transport, column scaling, Newton–Tyler steps)">
 
 </div>
 
-> A classifier head trained on long-tailed data gives frequent classes long vectors and lets rare classes collapse
-> together. POISE keeps every column at **unit norm** and the columns in **isotropic position**, $`FF^\top=(N/d)\,I_d`$,
-> and gives every column **its own second moment**, so rare classes learn as fast as frequent ones.
+<sub><b>One iteration of POISE.</b> Top: the step is taken in the tangent space at the current frame, and the Tyler
+map brings it back to the set; while the frame gap is positive, this is a second-order retraction. Bottom: (a) the
+stochastic gradient is projected onto the tangent space; (b) the same projection carries the momentum over from the
+previous frame; (c) each column is divided by its own root mean square; (d) three to five Newton steps compute the
+Tyler map.</sub>
 
-## 📌 At a Glance
+## Overview
 
-| | |
-| :-- | :-- |
-| **Problem** | Train $`F=[f_1,\dots,f_N]\in\mathbb R^{d\times N}`$ with $`\lVert f_i\rVert=1`$ and $`FF^\top=(N/d)\,I_d`$ as fast as Adam trains an unconstrained matrix. |
-| **Method** | `POISE`: tangent projection by one frame-Laplacian solve, transported momentum, one second moment per column, and a retraction by Tyler's M-estimator of scatter in 3 to 5 Newton steps. |
-| **Key quantity** | The frame gap $`\gamma(F)`$, the spectral gap of the graph on the columns with edge weights $`\langle f_i,f_j\rangle^2`$. It decides smoothness, conditioning, curvature and the speed of every solver. |
-| **Included** | The installable package, the experiment scripts with the job list of every run, the record of every finished run, and tests. |
-| **Fast check** | `python -m pytest tests -q` and `python examples/quickstart.py` (CPU, under a minute). |
-| **Full reproduction** | `bash scripts/reproduce.sh <family>` for one family of runs, or `bash scripts/reproduce.sh all`. |
-
-## 🧩 Method
-
-**The constraint set.** For $`N\ge d`$ and $`\alpha=N/d`$, POISE keeps every weight matrix on
+Classifier heads, embedding tables and the codebooks of quantizers each store a collection of vectors that should
+stay balanced. Long-tailed data upsets this balance: frequent classes grow long vectors, and rare classes collapse
+into a few directions. POISE trains such a matrix $`F=[f_1,\dots,f_N]\in\mathbb R^{d\times N}`$ on the set of
+unit-norm tight frames
 
 ```math
-\mathcal M=\bigl\{F\in\mathbb R^{d\times N}:\ \lVert f_i\rVert=1\ \ (i=1,\dots,N),\ \ FF^\top=\alpha I_d\bigr\}.
+\mathcal M=\bigl\{F:\ \lVert f_i\rVert=1\ \ (i=1,\dots,N),\ \ FF^\top=\alpha I_d\bigr\},\qquad \alpha=N/d\ge1,
 ```
 
-Unit norms stop frequent classes from growing long vectors, and isotropic position spreads the columns over every
-feature direction. On $`\mathcal M`$ no large group of class vectors can collapse onto one direction.
+whose columns have unit length and lie in isotropic position, so that no column dominates by its length and every
+direction of the feature space is used.
 
-**The frame graph.** Give the columns the edge weights $`\langle f_i,f_j\rangle^2`$. With the Gram matrix
-$`G_F=F^\top F`$, the graph has the Laplacian and the spectral gap
+- **Exact feasibility.** Every iterate lies on $`\mathcal M`$. Each step returns to the set through Tyler's
+  M-estimator of scatter, computed by three to five Newton steps.
+- **One second moment per column.** Each column is divided by its own root mean square, so the steps of rare classes
+  do not shrink with their small gradients.
+- **One quantity behind the geometry.** The frame gap $`\gamma(F)`$ determines where $`\mathcal M`$ is smooth, bounds
+  the conditioning of the projection and the curvature of $`\mathcal M`$, and sets the angle between the two
+  constraints.
+- **A standard PyTorch optimizer.** `POISE` is a `torch.optim.Optimizer`. Give it the constrained weights and train
+  the rest of the network as usual.
+
+On an imbalanced planted head, POISE classifies 47.6% of the rare test points correctly after 20 epochs, compared
+with 11.0% for Riemannian Adam.
+
+## Method
+
+**Frame gap.** The frame graph of $`F`$ has the columns as vertices and the squared inner products
+$`\langle f_i,f_j\rangle^2`$ as edge weights. With the Gram matrix $`G_F=F^\top F`$, its Laplacian and spectral gap
+are
 
 ```math
 L_F=\alpha I_N-G_F\circ G_F,\qquad \gamma(F)=\lambda_2(L_F).
 ```
 
-$`F`$ is a smooth point of $`\mathcal M`$ exactly when the graph is connected, $`\gamma(F)>0`$.
+A frame is a smooth point of $`\mathcal M`$ exactly when $`\gamma(F)>0`$; there the unit-norm and tightness
+constraints meet at the Friedrichs angle $`\theta_F`$ with $`\sin^2\theta_F=\gamma(F)/\alpha`$. The tangent
+projection and each Newton step solve one linear system with $`L_F`$, and $`\gamma(F)`$ bounds its conditioning.
 
-**One update.** For a stochastic loss $`\ell`$, step sizes $`\eta_t`$ and bias-corrected moments $`\hat m_t,\hat v_t`$:
+**Update.** Let $`\Pi_t`$ be the orthogonal projection onto the tangent space at $`F_t`$. With step sizes $`\eta_t`$
+and bias-corrected moments $`\hat m_t,\hat v_t`$, one step of POISE is
 
 ```math
 \begin{aligned}
-g_t&=\Pi_{F_t}\bigl(\nabla\ell(F_t;\zeta_t)\bigr) &&\text{tangent projection: one solve with }L_{F_t}\\
-m_t&=\beta_1\,\Pi_{F_t}(m_{t-1})+(1-\beta_1)\,g_t &&\text{momentum transported by the same projection}\\
-v_{t,i}&=\beta_2\,v_{t-1,i}+(1-\beta_2)\,\lVert g_{t,i}\rVert^2/d &&\text{one second moment per column}\\
-u_t&=\Pi_{F_t}\bigl(\hat m_t\,\mathrm{Diag}(\sqrt{\hat v_t}+\epsilon)^{-1}\bigr) &&\text{adaptive direction}\\
-F_{t+1}&=\mathcal T(F_t-\eta_t u_t) &&\text{retraction by Tyler's M-estimator}
+g_t&=\Pi_t\bigl(\nabla\ell(F_t;\zeta_t)\bigr) &&\text{(a) tangent projection}\\
+m_t&=\beta_1\,\Pi_t(m_{t-1})+(1-\beta_1)\,g_t &&\text{(b) momentum transport}\\
+v_{t,i}&=\beta_2\,v_{t-1,i}+(1-\beta_2)\,\lVert g_{t,i}\rVert^2/d &&\text{(c) column scaling}\\
+u_t&=\Pi_t\bigl(\hat m_t\,W_t^{-1}\bigr),\qquad W_t=\mathrm{Diag}\bigl(\sqrt{\hat v_t}+\epsilon\bigr)\\
+F_{t+1}&=\mathcal T\bigl(F_t-\eta_tu_t\bigr) &&\text{(d) Newton–Tyler steps}
 \end{aligned}
 ```
 
-**The retraction.** For $`Z`$ with nonzero columns $`z_i`$, let $`Q\succ0`$ with $`\mathrm{tr}\,Q=d`$ solve Tyler's
-fixed-point equation, and let $`\mathcal T(Z)`$ be $`Q^{1/2}Z`$ with every column normalized:
+The labels match the panels of the figure above.
+
+**Tyler map.** For $`Z`$ with nonzero columns $`z_i`$, let $`Q\succ0`$ with $`\operatorname{tr}Q=d`$ solve Tyler's
+fixed-point equation
 
 ```math
-Q=\alpha\Bigl(\sum_{i=1}^N\frac{z_iz_i^\top}{z_i^\top Qz_i}\Bigr)^{-1},\qquad \mathcal T(Z)\in\mathcal M .
+Q=\alpha\left(\sum_{i=1}^N\frac{z_iz_i^\top}{z_i^\top Q\,z_i}\right)^{-1},
 ```
 
-The fixed-point iteration contracts only at the rate $`1-\gamma(F)/\alpha`$, as slowly as alternating projections.
-POISE applies Newton's method instead; its linear system uses the same operator as the tangent projection, and 3 to 5
-steps reach machine precision.
+and let $`\mathcal T(Z)`$ be $`Q^{1/2}Z`$ with each column normalized, which lies on $`\mathcal M`$. While $`\gamma>0`$,
+$`\mathcal T`$ is a second-order retraction. The classical fixed-point iteration for $`Q`$ contracts only at the rate
+$`1-\gamma/\alpha`$, as slowly as alternating projections. POISE applies Newton's method instead, which converges
+quadratically; three to five steps reach a residual of $`10^{-12}`$ in every run.
 
-| | Projected Adam | Riemannian Adam on $`\mathcal M`$ | **POISE** |
-| :-- | :-- | :-- | :-- |
-| Second moment | one per entry | one scalar | **one per column** |
-| Step is a descent direction on $`\mathcal M`$ | not always | yes | **yes** |
-| Speed of rare classes free of their gradient norms | no | no | **yes** |
-| Optimizer state | $`2dN`$ | $`dN+1`$ | $`dN+N`$ |
+## Results
 
-## 📊 Results
+**Compared optimizers.** Riemannian Adam differs from POISE only in its second moment, so comparing the two isolates
+the effect of one second moment per column.
 
-All optimizers on $`\mathcal M`$ share the model, the data order and the budget of 2000 epochs. POISE is compared with
-Riemannian Adam (one scalar second moment), Riemannian SGD with momentum, Adam with a penalty on the constraints, and
-Adam on the entries followed by the retraction (projected Adam).
+<div align="center">
 
-| Optimizer on $`\mathcal M`$ | Planted head, ep. 20 ↑ | to 90% ↓ | ep. 2000 ↑ | Drift $`\omega=0.03`$ ↑ | Drift $`\omega=0.1`$ ↑ | Word vectors, ep. 20 ↑ | ep. 2000 ↑ | CIFAR-100-LT, all ↑ | few ↑ |
-| :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **POISE (ours)** | **47.6** | **40** | 76.2 | **55.8** | **62.9** | **20.4** | 30.9 | 40.9 | 10.1 |
-| Riemannian Adam | 11.0 | 60 | 76.1 | 54.6 | 62.0 | 17.1 | 31.0 | 40.9 | 10.1 |
-| Riemannian SGD | 1.1 | 480 | **77.8** | 51.8 | 57.8 | 18.7 | 31.6 | **41.3** | 9.7 |
-| Adam with a penalty | 7.4 | 80 | 77.3 | 47.5 | 24.2 | 18.0 | 30.4 | 40.4 | 9.5 |
-| Projected Adam | 20.8 | — | 56.2 | 43.3 | 47.6 | 14.9 | **31.7** | 41.2 | **10.7** |
+| Optimizer | Second moment | Momentum transport | Iterates | State |
+| :-- | :-- | :-- | :-- | :-- |
+| **POISE** | **one per column** | projection | on $`\mathcal M`$ | $`dN+N`$ |
+| Riemannian Adam | one scalar | projection | on $`\mathcal M`$ | $`dN+1`$ |
+| Riemannian SGD | none | projection | on $`\mathcal M`$ | $`dN`$ |
+| Projected Adam | one per entry | none | on $`\mathcal M`$ | $`2dN`$ |
+| Adam with a penalty | one per entry | none | off $`\mathcal M`$ | $`2dN`$ |
 
-*Planted head*: 48 classes in 16 dimensions, imbalance ratio 1000, accuracy (%) on the twelve rarest classes.
-*Drift*: the inputs of the rare classes rotate by $`\omega`$ radians per epoch. *Word vectors*: GloVe on text8, Spearman
-correlation (×100) on six word-similarity sets. *CIFAR-100-LT*: imbalance ratio 100, ResNet-32 features. *To 90%*: epochs
-until the rare-class accuracy reaches 90% of its best value (—: not within 2000 epochs). Bold: best in the column. The
-penalty method is the only one whose iterates leave $`\mathcal M`$. The records of these runs are in `results/raw/`.
+</div>
 
-**Where the gain is.** One second moment per column makes the early steps of rare classes as long as those of frequent
-classes. After 20 epochs POISE reaches 4.3 times the rare-class accuracy of Riemannian Adam, which differs from it only
-in the second moment, and rare word vectors move about as far as frequent ones. After 2000 epochs the methods that stay
-on $`\mathcal M`$ end close together: the gain is one of speed.
+**Main results.** In each experiment all optimizers start from the same weights, see the data in the same order and
+train for 2000 epochs. Entries are test accuracies (%), except for word embeddings, which report Spearman
+correlations (×100). Bold marks the best value in each column.
 
-**Long-tailed classification.** On CIFAR-100-LT a head on $`\mathcal M`$ trained with POISE improves the linear head by
-8.2% and doubles its few-shot accuracy, and on long-tailed Fashion-MNIST it raises the rare-class accuracy by 6 points.
+<div align="center">
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left">Optimizer</th>
+      <th colspan="2">Planted&nbsp;head</th>
+      <th colspan="2">Word&nbsp;embeddings</th>
+      <th colspan="2">CIFAR-100-LT</th>
+    </tr>
+    <tr>
+      <th>ep.&nbsp;20</th><th>ep.&nbsp;2000</th>
+      <th>ep.&nbsp;20</th><th>ep.&nbsp;2000</th>
+      <th>all</th><th>few</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>POISE</b></td>
+      <td align="center"><b>47.6</b></td><td align="center">76.2</td>
+      <td align="center"><b>20.4</b></td><td align="center">30.9</td>
+      <td align="center">40.9</td><td align="center">10.1</td>
+    </tr>
+    <tr>
+      <td>Riemannian&nbsp;Adam</td>
+      <td align="center">11.0</td><td align="center">76.1</td>
+      <td align="center">17.1</td><td align="center">31.0</td>
+      <td align="center">40.9</td><td align="center">10.1</td>
+    </tr>
+    <tr>
+      <td>Riemannian&nbsp;SGD</td>
+      <td align="center">1.1</td><td align="center"><b>77.8</b></td>
+      <td align="center">18.7</td><td align="center">31.6</td>
+      <td align="center"><b>41.3</b></td><td align="center">9.7</td>
+    </tr>
+    <tr>
+      <td>Adam&nbsp;with&nbsp;a&nbsp;penalty</td>
+      <td align="center">7.4</td><td align="center">77.3</td>
+      <td align="center">18.0</td><td align="center">30.4</td>
+      <td align="center">40.4</td><td align="center">9.5</td>
+    </tr>
+    <tr>
+      <td>Projected&nbsp;Adam</td>
+      <td align="center">20.8</td><td align="center">56.2</td>
+      <td align="center">14.9</td><td align="center"><b>31.7</b></td>
+      <td align="center">41.2</td><td align="center"><b>10.7</b></td>
+    </tr>
+  </tbody>
+</table>
+</div>
 
-## 💻 Installation
+<sub><i>Planted head:</i> 48 classes in 16 dimensions, imbalance ratio 1000, accuracy on the 12 rarest classes.
+<i>Word embeddings:</i> GloVe loss on text8, 47,134 words in 64 dimensions, both tables on the set; mean over six
+word-similarity sets. <i>CIFAR-100-LT:</i> ResNet-32, imbalance ratio 100; accuracy on all classes and on the
+few-shot classes, which have 5 to 19 training images. Adam with a penalty is the only method whose iterates leave the
+set.</sub>
+
+**Where the gain comes from.** One second moment per column gives rare classes steps as long as those of frequent
+classes. After 20 epochs POISE reaches 4.3 times the rare-class accuracy of Riemannian Adam, and its word vectors
+also lead. After 2000 epochs the two end close together, so the gain is in speed. Projected Adam, whose entrywise
+step can point uphill on $`\mathcal M`$, ends far lower on the planted head.
+
+**Long-tailed classification.** On CIFAR-100-LT, the head that POISE learns raises the few-shot accuracy of a linear
+head from 4.8% to 10.1% and the accuracy on all classes from 37.8% to 40.9%. Here the choice of head matters more
+than the optimizer, and the optimizers on $`\mathcal M`$ end close together.
+
+## Installation
 
 POISE needs Python 3.10 or newer and PyTorch 2.1 or newer.
 
 ```bash
 git clone https://github.com/Hik289/manifold_frameadam.git
 cd manifold_frameadam
+python -m venv .venv && source .venv/bin/activate
 
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .                    # the package
-python -m pip install -e ".[experiments]"     # the experiment scripts
+python -m pip install -e .                   # the optimizer (torch, numpy)
+python -m pip install -e ".[experiments]"    # also the experiments (torchvision, scipy)
 ```
 
-## 🚀 Quick Start
+## Quick Start
 
-`POISE` is a `torch.optim.Optimizer` for parameters of shape `(d, N)` with `N >= d` that start on $`\mathcal M`$;
-`random_untf` and `design_frame` give such starting points. Give the other parameters to any optimizer.
+`POISE` trains parameters of shape `(d, N)` with `N >= d` that start on $`\mathcal M`$, such as a classifier head
+with one column per class; `random_untf` and `design_frame` give such starting points.
 
 ```python
 import torch
 from poise import POISE, feasibility, random_untf
 
-d, K = 64, 100                                             # feature dimension and number of classes
+d, N = 64, 100                                        # feature dimension, number of classes
 backbone = torch.nn.Sequential(torch.nn.Linear(512, d), torch.nn.ReLU())
-head = torch.nn.Parameter(random_untf(d, K).float())       # unit-norm columns, head @ head.T = (K/d) I
+head = torch.nn.Parameter(random_untf(d, N).float())  # a random point of M
 
 opt_backbone = torch.optim.SGD(backbone.parameters(), lr=0.1, momentum=0.9)
-opt_head = POISE([head], lr=1e-3)
+opt_head = POISE([head], lr=1e-3)                     # keeps the head on M
 
-x, y = torch.randn(256, 512), torch.randint(0, K, (256,))
+x, y = torch.randn(256, 512), torch.randint(0, N, (256,))
 for step in range(100):
-    opt_backbone.zero_grad(); opt_head.zero_grad()
-    logits = backbone(x) @ head                            # one logit per column
+    logits = backbone(x) @ head                       # one logit per column
     loss = torch.nn.functional.cross_entropy(logits, y)
+    opt_backbone.zero_grad()
+    opt_head.zero_grad()
     loss.backward()
-    opt_backbone.step(); opt_head.step()
+    opt_backbone.step()
+    opt_head.step()
 
-print(feasibility(head.detach().double()))                # (||F F^T - alpha I||, max | ||f_i|| - 1 |), both ~1e-7
+print(feasibility(head.detach().double()))            # both violations below 1e-6
 ```
 
-A small CPU demo compares POISE with Riemannian Adam on a planted long-tailed head:
+A CPU demo compares POISE with Riemannian Adam on a planted long-tailed head in a few seconds:
 
 ```bash
 python examples/quickstart.py
 ```
 
+```text
+planted head: d=8, N=24 classes, imbalance ratio 100, 2185 training points
+test accuracy (%) on the 8 rarest classes; on M: largest constraint violation
+optimizer            step 10   step 30  step 100  step 300     on M
+POISE                    2.3       9.1      45.4      50.5    7e-15
+Riemannian Adam          0.8       4.4      34.1      50.6    9e-15
+```
+
 <details>
-<summary><b>Optimizers and geometry in the package</b></summary>
+<summary><b>Public API</b></summary>
 <br>
 
-| Name | What it is |
+| Name | Description |
 | :-- | :-- |
-| `POISE(params, lr, betas, eps)` | POISE as used in the experiments: float64 on the CPU, one factorization of $`L_F`$ per step, Newton retraction to about $`10^{-12}`$ |
-| `FastPOISE(params, ..., newton_iters=3)` | the same update on the parameter's device with a fixed number of Newton steps (used on GPUs) |
-| `LeanPOISE(params, ..., method=...)` | the implementation behind `POISE`; `method` is `"poise"`, `"radam"`, `"rsgd"` or `"projadam"` |
-| `FrameOptimizer(params, ..., method=...)` | the baselines on and near $`\mathcal M`$: `"radam"`, `"radam_notransport"`, `"rsgd"`, `"projadam"`, `"altadam"`, `"oblique"`, `"parseval"`, and the weighted-projection variant `"poise"` |
-| `proj(F, Z)`, `proj_w(F, Z, w)` | orthogonal projection onto the tangent space, and its version for the metric weighted by `w` |
-| `tyler_retract(G)`, `tyler_retract_newton(G)` | the retraction by Tyler's M-estimator, by fixed-point and by Newton steps |
-| `frame_gap(F)`, `feasibility(F)`, `coherence(F)` | the frame gap $`\gamma(F)`$, the constraint violations, and the largest $`\lvert\langle f_i,f_j\rangle\rvert`$ |
-| `random_untf(d, N)`, `harmonic_untf(d, N)`, `design_frame(d, N)` | a random, a harmonic, and a low-coherence frame on $`\mathcal M`$ |
+| `POISE` | the optimizer of the experiments, with defaults `lr=1e-3`, `betas=(0.9, 0.999)` and `eps=1e-8`; it computes the geometry in float64 on the CPU, factorizes $`L_F`$ once per step, and takes Newton steps until both constraints hold to about $`10^{-12}`$ |
+| `FastPOISE` | the same update on the parameter's device with a fixed number of Newton steps, by default `newton_iters=3`; for GPUs |
+| `LeanPOISE` | the implementation behind `POISE`; `method` is `"poise"`, `"radam"`, `"rsgd"` or `"projadam"` |
+| `FrameOptimizer` | further variants on and near $`\mathcal M`$: `method` is `"radam_notransport"`, `"altadam"`, `"oblique"` or `"parseval"`, or `"poise"` for a POISE whose last projection uses the metric of the second moment |
+| `proj`<br>`proj_w` | the orthogonal projection onto the tangent space, and the projection for the metric weighted by `w` |
+| `tyler_retract`<br>`tyler_retract_newton` | the Tyler map, by fixed-point iteration and by Newton steps |
+| `frame_gap`<br>`feasibility`<br>`coherence` | the frame gap $`\gamma(F)`$, both constraint violations, and the coherence $`\max_{i\ne j}\lvert\langle f_i,f_j\rangle\rvert`$ |
+| `random_untf`<br>`harmonic_untf`<br>`design_frame` | a random, a harmonic and a low-coherence frame on $`\mathcal M`$, given $`d`$ and $`N`$ |
+| `penalty` | $`\lVert FF^\top-\alpha I_d\rVert_F^2+\sum_i(\lVert f_i\rVert^2-1)^2`$, the penalty of the penalty baseline |
+
+The projections and the Tyler maps return their result first, followed by a warm start and the iteration count.
 
 </details>
 
-## 🧪 Reproducing the Experiments
+## Reproducing the Experiments
 
-**Data.** MNIST, Fashion-MNIST and CIFAR are downloaded by torchvision; text8, its co-occurrence counts and the
-word-similarity benchmarks are fetched from their public sources:
+**Data.** `scripts/prepare_data.py` downloads MNIST, Fashion-MNIST and CIFAR through torchvision, fetches text8 and
+the word-similarity sets from their public sources, and counts the word co-occurrences of text8.
 
 ```bash
-python scripts/prepare_data.py                            # writes data/; see data/README.md
+python scripts/prepare_data.py      # see data/README.md for the layout
 ```
 
-**Runs.** Every run is one line of a job list in `experiments/jobs/`, and `scripts/reproduce.sh` runs one
-family, several jobs at a time, writing one JSON record per run to `runs/`:
+**Runs.** Each run is one line of a job list in `experiments/jobs/`. `scripts/reproduce.sh` runs one family of jobs,
+several at a time, and writes one JSON record per run to `runs/`.
 
 ```bash
-bash scripts/reproduce.sh theory                          # numerical checks of the theory, cost of one update
-bash scripts/reproduce.sh frame_design --workers 4        # low-coherence frames, 28 pairs (d, N)
-bash scripts/reproduce.sh planted_head --workers 16       # speed, redundancy, imbalance, ablations
+bash scripts/reproduce.sh theory
+bash scripts/reproduce.sh frame_design --workers 4
+bash scripts/reproduce.sh planted_head --workers 16
 bash scripts/reproduce.sh drifting_inputs --workers 16
 bash scripts/reproduce.sh drifting_rare_classes --workers 16
-bash scripts/reproduce.sh low_dim_heads --workers 16      # long-tailed MNIST and Fashion-MNIST
-bash scripts/reproduce.sh word_embeddings --gpus 0,1      # GloVe on text8
-bash scripts/reproduce.sh cifar100_lt --gpus 0,1          # ResNet-32 on CIFAR-100-LT
+bash scripts/reproduce.sh low_dim_heads --workers 16
+bash scripts/reproduce.sh word_embeddings --gpus 0,1
+bash scripts/reproduce.sh cifar100_lt --gpus 0,1
 ```
 
-| Family | Job list | Runs | Hardware | Measures |
-| :-- | :-- | --: | :-- | :-- |
-| Theory checks | `theory` | 2 | CPU | frame gap, angle, curvature, Newton steps, cost |
-| Frame design | `frame_design.txt` | 4 | CPU | low-coherence frames |
-| Planted head | `planted_head.txt` | 96 | CPU | rare-class speed, redundancy, imbalance, ablations |
-| Drifting inputs | `drifting_inputs.txt` | 75 | CPU | robustness to drift |
-| Drifting rare classes | `drifting_rare_classes.txt` | 81 | CPU | rare classes that move during training |
-| Low-dimensional heads | `low_dim_heads.txt` | 120 | CPU | long-tailed MNIST and Fashion-MNIST |
-| Word embeddings | `word_embeddings.txt` | 17 | GPU | how far rare and frequent word vectors move, word similarity |
-| CIFAR-100-LT | `cifar100_lt.txt` | 15 | GPU | balanced heads on long-tailed data |
+| Family | Runs | Hardware | What it measures |
+| :-- | --: | :-- | :-- |
+| `theory` | 2 | CPU | frame gap, angle, curvature, Newton steps, timing |
+| `frame_design` | 4 | CPU | coherence of designed frames for 28 pairs $`(d,N)`$ |
+| `planted_head` | 96 | CPU | rare-class speed, redundancy, imbalance, ablations |
+| `drifting_inputs` | 75 | CPU | accuracy when all inputs rotate |
+| `drifting_rare_classes` | 81 | CPU | accuracy when the rare classes rotate |
+| `low_dim_heads` | 120 | CPU | long-tailed MNIST and Fashion-MNIST |
+| `word_embeddings` | 17 | GPU | word similarity, how far rare words move |
+| `cifar100_lt` | 15 | GPU | balanced heads on CIFAR-100-LT with a ResNet-32 |
 
-## ✅ Tests
+**Records.** Each run writes its arguments and its full training history to one JSON file. `results/raw/` holds the
+record of every finished run, among them every run listed outside `experiments/jobs/pilots/`. The job lists fix every
+argument of every run, so CPU runs repeat exactly; GPU runs can differ in the last digits because of nondeterministic
+kernels.
+
+## Tests
 
 ```bash
 python -m pytest tests -q
 ```
 
-The tests check that random and harmonic frames lie on $`\mathcal M`$; that the projection is tangent, idempotent and
-orthogonal; that the retraction returns to $`\mathcal M`$ and agrees with the tangent step to first order; that the
-Newton retraction reaches the same fixed point; and that every optimizer keeps its iterates on $`\mathcal M`$ while the
-loss decreases.
+The 23 tests check that random and harmonic frames lie on $`\mathcal M`$; that the projection is tangent, idempotent
+and orthogonal, and that the column-scaled direction still descends; that the Tyler map returns to $`\mathcal M`$,
+agrees with the tangent step to first order, and gives the same point by Newton and by fixed-point steps; and that
+every optimizer keeps its iterates on $`\mathcal M`$ while POISE lowers the loss.
 
-## 📁 Repository Structure
+## Repository Layout
 
 ```text
 .
-├── src/poise/                  # the package
-│   ├── __init__.py             #   POISE and the public API
-│   └── core.py                 #   projections, Tyler retraction, frame gap, all optimizers on M
-├── experiments/                # one script per experiment family, and jobs/ with the job list of every run
-├── results/                    # raw/: one JSON record per finished run; summaries of them
-├── scripts/                    # prepare_data.py, run_jobs.py, reproduce.sh
-├── examples/quickstart.py
-├── tests/
-├── assets/poise_overview.png   # the overview figure above
-└── data/README.md              # expected layout of the datasets
+├── src/poise/
+│   ├── __init__.py              POISE and the public API
+│   └── core.py                  projections, Tyler map, frame gap, all optimizers on M
+├── experiments/                 one script per experiment family
+│   └── jobs/                    the job list of every run
+├── results/                     summaries; raw/ holds one JSON record per finished run
+├── scripts/                     prepare_data.py, run_jobs.py, reproduce.sh
+├── examples/quickstart.py       POISE against Riemannian Adam on a CPU
+├── tests/                       the geometry and the optimizers
+├── assets/poise_overview.png    the figure above
+└── data/README.md               the expected layout of the datasets
 ```
 
-## 🔁 Reproducibility Notes
+## License
 
-- **Protocol.** All methods of one experiment start from the same weights, see the data in the same order and run for
-  2000 epochs (2000 iterations for frame design).
-- **Records.** Each run writes its arguments and its full training history to one JSON file; `results/raw/` holds
-  the record of every finished run, including every run of the job lists outside `experiments/jobs/pilots/`.
-- **Determinism.** The job lists fix every argument of every run. CPU runs repeat exactly; GPU runs can differ in the
-  last digits because of nondeterministic kernels.
-
-## 📜 License
-
-Released under the MIT License. See [`LICENSE`](LICENSE).
+Released under the [MIT License](LICENSE).

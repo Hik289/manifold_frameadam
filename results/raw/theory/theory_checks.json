@@ -764,9 +764,9 @@
   "pred_rate": 0.9980666452804731,
   "cos2_friedrichs": 0.9980666452807766,
   "alt_rate": 0.9980639633877098,
-  "tyler_rate": NaN,
+  "tyler_rate": 0.9980347832605556,
   "newton_iters": 5,
-  "fixed_iters": 5000,
+  "fixed_iters": 13854,
   "cg_iters": 5,
   "second_order": [
    [
@@ -806,7 +806,7 @@
   "pred_rate": 0.995547333340563,
   "cos2_friedrichs": 0.995547333340564,
   "alt_rate": 0.9955461911105679,
-  "tyler_rate": NaN,
+  "tyler_rate": 0.9955110433406064,
   "newton_iters": 4,
   "fixed_iters": 1402,
   "cg_iters": 4,
@@ -932,7 +932,7 @@
   "pred_rate": 0.9967194256543196,
   "cos2_friedrichs": 0.9967194256543204,
   "alt_rate": 0.996637310670675,
-  "tyler_rate": NaN,
+  "tyler_rate": 0.9966827211659612,
   "newton_iters": 5,
   "fixed_iters": 2150,
   "cg_iters": 8,
@@ -1058,9 +1058,9 @@
   "pred_rate": 0.9981459675080813,
   "cos2_friedrichs": 0.9981459447573087,
   "alt_rate": 0.9947234312597908,
-  "tyler_rate": NaN,
+  "tyler_rate": 0.9981089673562126,
   "newton_iters": 4,
-  "fixed_iters": 5000,
+  "fixed_iters": 5705,
   "cg_iters": 7,
   "second_order": [
    [
@@ -1184,7 +1184,7 @@
   "pred_rate": 0.9932425658131184,
   "cos2_friedrichs": 0.9932425658131198,
   "alt_rate": 0.9932425337682951,
-  "tyler_rate": NaN,
+  "tyler_rate": 0.9932043781355864,
   "newton_iters": 4,
   "fixed_iters": 2408,
   "cg_iters": 10,
@@ -1310,9 +1310,9 @@
   "pred_rate": 0.9973613218989387,
   "cos2_friedrichs": 0.9973613218989277,
   "alt_rate": 0.9973605408779562,
-  "tyler_rate": NaN,
+  "tyler_rate": 0.9973289852502956,
   "newton_iters": 4,
-  "fixed_iters": 5000,
+  "fixed_iters": 5777,
   "cg_iters": 10,
   "second_order": [
    [

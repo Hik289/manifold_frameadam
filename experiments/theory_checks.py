@@ -51,16 +51,30 @@ def tyler_rate(F, g):
     G = F + 1e-5 * torch.randn(d, N, generator=g, dtype=dt)
     Q = torch.eye(d, dtype=dt)
     Qs = []
-    for _ in range(600):
+
+    def step(Q):
         q = quad(G, Q); M = (G / q) @ G.T
-        Q = sym(torch.linalg.inv(M)) * alpha; Q = Q * (d / torch.trace(Q))
+        Q = sym(torch.linalg.inv(M)) * alpha
+        return Q * (d / torch.trace(Q))
+    for _ in range(600):
+        Q = step(Q)
         Qs.append(Q)
     Qstar = Qs[-1]
     e = np.array([(Qk - Qstar).norm().item() for Qk in Qs[:-1]])
     ok = np.where((e > 1e-12) & (e < 1e-7))[0]
-    if len(ok) < 6:
-        return float('nan')
-    return float(np.exp(np.polyfit(ok, np.log(e[ok]), 1)[0]))
+    if len(ok) >= 6:
+        return float(np.exp(np.polyfit(ok, np.log(e[ok]), 1)[0]))
+    # nearly singular frames contract too slowly for 600 steps: iterate until the fixed point is reached to
+    # rounding error, then fit the contraction on the same window of errors
+    while len(Qs) < 400000:
+        Q = step(Q)
+        Qs.append(Q)
+        if (Qs[-1] - Qs[-2]).norm() < 1e-15:
+            break
+    Qstar = Qs[-1]
+    e = np.array([(Qk - Qstar).norm().item() for Qk in Qs[:-1]])
+    ok = np.where((e > 1e-12) & (e < 1e-7))[0]
+    return float(np.exp(np.polyfit(ok, np.log(e[ok]), 1)[0])) if len(ok) >= 6 else float('nan')
 
 
 def friedrichs_cos2(F):
@@ -87,7 +101,7 @@ def newton_iters(F, h, g):
     X = proj(F, torch.randn(d, N, generator=g, dtype=dt))[0]
     X = h * X / X.norm()
     _, _, k = tyler_retract_newton(F + X, tol=1e-12)
-    _, _, k2 = tyler_retract(F + X, tol=1e-12)
+    _, _, k2 = tyler_retract(F + X, tol=1e-12, maxiter=400000)
     return k, k2
 
 
