@@ -29,22 +29,22 @@ Tyler map.</sub>
 
 Classifier heads, embedding tables and the codebooks of quantizers each store a collection of vectors that should
 stay balanced. Long-tailed data upsets this balance: frequent classes grow long vectors, and rare classes collapse
-into a few directions. POISE trains such a matrix $`F=[f_1,\dots,f_N]\in\mathbb R^{d\times N}`$ on the set of
+into a few directions. POISE trains such a matrix $`F=[f_1,\dots,f_N]\in ℝ^{d\times N}`$ on the set of
 unit-norm tight frames
 
 ```math
-\mathcal M=\bigl\{F:\ \lVert f_i\rVert=1\ \ (i=1,\dots,N),\ \ FF^\top=\alpha I_d\bigr\},\qquad \alpha=N/d\ge1,
+ℳ=\bigl\{F:\ \lVert f_i\rVert=1\ \ (i=1,\dots,N),\ \ FF^\top=\alpha I_d\bigr\},\qquad \alpha=N\text{/}d\ge1,
 ```
 
 whose columns have unit length and lie in isotropic position, so that no column dominates by its length and every
 direction of the feature space is used.
 
-- **Exact feasibility.** Every iterate lies on $`\mathcal M`$. Each step returns to the set through Tyler's
+- **Exact feasibility.** Every iterate lies on $`ℳ`$. Each step returns to the set through Tyler's
   M-estimator of scatter, computed by three to five Newton steps.
 - **One second moment per column.** Each column is divided by its own root mean square, so the steps of rare classes
   do not shrink with their small gradients.
-- **One quantity behind the geometry.** The frame gap $`\gamma(F)`$ determines where $`\mathcal M`$ is smooth, bounds
-  the conditioning of the projection and the curvature of $`\mathcal M`$, and sets the angle between the two
+- **One quantity behind the geometry.** The frame gap $`\gamma(F)`$ determines where $`ℳ`$ is smooth, bounds
+  the conditioning of the projection and the curvature of $`ℳ`$, and sets the angle between the two
   constraints.
 - **A standard PyTorch optimizer.** `POISE` is a `torch.optim.Optimizer`. Give it the constrained weights and train
   the rest of the network as usual.
@@ -62,8 +62,8 @@ are
 L_F=\alpha I_N-G_F\circ G_F,\qquad \gamma(F)=\lambda_2(L_F).
 ```
 
-A frame is a smooth point of $`\mathcal M`$ exactly when $`\gamma(F)>0`$; there the unit-norm and tightness
-constraints meet at the Friedrichs angle $`\theta_F`$ with $`\sin^2\theta_F=\gamma(F)/\alpha`$. The tangent
+A frame is a smooth point of $`ℳ`$ exactly when $`\gamma(F)>0`$; there the unit-norm and tightness
+constraints meet at the Friedrichs angle $`\theta_F`$ with $`\sin^2\theta_F=\gamma(F)\text{/}\alpha`$. The tangent
 projection and each Newton step solve one linear system with $`L_F`$, and $`\gamma(F)`$ bounds its conditioning.
 
 **Update.** Let $`\Pi_t`$ be the orthogonal projection onto the tangent space at $`F_t`$. With step sizes $`\eta_t`$
@@ -73,24 +73,24 @@ and bias-corrected moments $`\hat m_t,\hat v_t`$, one step of POISE is
 \begin{aligned}
 g_t&=\Pi_t\bigl(\nabla\ell(F_t;\zeta_t)\bigr) &&\text{(a) tangent projection}\\
 m_t&=\beta_1\,\Pi_t(m_{t-1})+(1-\beta_1)\,g_t &&\text{(b) momentum transport}\\
-v_{t,i}&=\beta_2\,v_{t-1,i}+(1-\beta_2)\,\lVert g_{t,i}\rVert^2/d &&\text{(c) column scaling}\\
+v_{t,i}&=\beta_2\,v_{t-1,i}+(1-\beta_2)\,\lVert g_{t,i}\rVert^2\text{/}d &&\text{(c) column scaling}\\
 u_t&=\Pi_t\bigl(\hat m_t\,W_t^{-1}\bigr),\qquad W_t=\mathrm{Diag}\bigl(\sqrt{\hat v_t}+\epsilon\bigr)\\
-F_{t+1}&=\mathcal T\bigl(F_t-\eta_tu_t\bigr) &&\text{(d) Newton–Tyler steps}
+F_{t+1}&=𝒯\bigl(F_t-\eta_tu_t\bigr) &&\text{(d) Newton–Tyler steps}
 \end{aligned}
 ```
 
 The labels match the panels of the figure above.
 
-**Tyler map.** For $`Z`$ with nonzero columns $`z_i`$, let $`Q\succ0`$ with $`\operatorname{tr}Q=d`$ solve Tyler's
+**Tyler map.** For $`Z`$ with nonzero columns $`z_i`$, let $`Q\succ0`$ with $`\mathrm{tr}\,Q=d`$ solve Tyler's
 fixed-point equation
 
 ```math
 Q=\alpha\left(\sum_{i=1}^N\frac{z_iz_i^\top}{z_i^\top Q\,z_i}\right)^{-1},
 ```
 
-and let $`\mathcal T(Z)`$ be $`Q^{1/2}Z`$ with each column normalized, which lies on $`\mathcal M`$. While $`\gamma>0`$,
-$`\mathcal T`$ is a second-order retraction. The classical fixed-point iteration for $`Q`$ contracts only at the rate
-$`1-\gamma/\alpha`$, as slowly as alternating projections. POISE applies Newton's method instead, which converges
+and let $`𝒯(Z)`$ be $`Q^{1\text{/}2}Z`$ with each column normalized, which lies on $`ℳ`$. While $`\gamma>0`$,
+$`𝒯`$ is a second-order retraction. The classical fixed-point iteration for $`Q`$ contracts only at the rate
+$`1-\gamma\text{/}\alpha`$, as slowly as alternating projections. POISE applies Newton's method instead, which converges
 quadratically; three to five steps reach a residual of $`10^{-12}`$ in every run.
 
 ## Results
@@ -102,11 +102,11 @@ the effect of one second moment per column.
 
 | Optimizer | Second moment | Momentum transport | Iterates | State |
 | :-- | :-- | :-- | :-- | :-- |
-| **POISE** | **one per column** | projection | on $`\mathcal M`$ | $`dN+N`$ |
-| Riemannian Adam | one scalar | projection | on $`\mathcal M`$ | $`dN+1`$ |
-| Riemannian SGD | none | projection | on $`\mathcal M`$ | $`dN`$ |
-| Projected Adam | one per entry | none | on $`\mathcal M`$ | $`2dN`$ |
-| Adam with a penalty | one per entry | none | off $`\mathcal M`$ | $`2dN`$ |
+| **POISE** | **one per column** | projection | on $`ℳ`$ | $`dN+N`$ |
+| Riemannian Adam | one scalar | projection | on $`ℳ`$ | $`dN+1`$ |
+| Riemannian SGD | none | projection | on $`ℳ`$ | $`dN`$ |
+| Projected Adam | one per entry | none | on $`ℳ`$ | $`2dN`$ |
+| Adam with a penalty | one per entry | none | off $`ℳ`$ | $`2dN`$ |
 
 </div>
 
@@ -173,11 +173,11 @@ set.</sub>
 **Where the gain comes from.** One second moment per column gives rare classes steps as long as those of frequent
 classes. After 20 epochs POISE reaches 4.3 times the rare-class accuracy of Riemannian Adam, and its word vectors
 also lead. After 2000 epochs the two end close together, so the gain is in speed. Projected Adam, whose entrywise
-step can point uphill on $`\mathcal M`$, ends far lower on the planted head.
+step can point uphill on $`ℳ`$, ends far lower on the planted head.
 
 **Long-tailed classification.** On CIFAR-100-LT, the head that POISE learns raises the few-shot accuracy of a linear
 head from 4.8% to 10.1% and the accuracy on all classes from 37.8% to 40.9%. Here the choice of head matters more
-than the optimizer, and the optimizers on $`\mathcal M`$ end close together.
+than the optimizer, and the optimizers on $`ℳ`$ end close together.
 
 ## Installation
 
@@ -194,7 +194,7 @@ python -m pip install -e ".[experiments]"    # also the experiments (torchvision
 
 ## Quick Start
 
-`POISE` trains parameters of shape `(d, N)` with `N >= d` that start on $`\mathcal M`$, such as a classifier head
+`POISE` trains parameters of shape `(d, N)` with `N >= d` that start on $`ℳ`$, such as a classifier head
 with one column per class; `random_untf` and `design_frame` give such starting points.
 
 ```python
@@ -244,11 +244,11 @@ Riemannian Adam          0.8       4.4      34.1      50.6    9e-15
 | `POISE` | the optimizer of the experiments, with defaults `lr=1e-3`, `betas=(0.9, 0.999)` and `eps=1e-8`; it computes the geometry in float64 on the CPU, factorizes $`L_F`$ once per step, and takes Newton steps until both constraints hold to about $`10^{-12}`$ |
 | `FastPOISE` | the same update on the parameter's device with a fixed number of Newton steps, by default `newton_iters=3`; for GPUs |
 | `LeanPOISE` | the implementation behind `POISE`; `method` is `"poise"`, `"radam"`, `"rsgd"` or `"projadam"` |
-| `FrameOptimizer` | further variants on and near $`\mathcal M`$: `method` is `"radam_notransport"`, `"altadam"`, `"oblique"` or `"parseval"`, or `"poise"` for a POISE whose last projection uses the metric of the second moment |
+| `FrameOptimizer` | further variants on and near $`ℳ`$: `method` is `"radam_notransport"`, `"altadam"`, `"oblique"` or `"parseval"`, or `"poise"` for a POISE whose last projection uses the metric of the second moment |
 | `proj`<br>`proj_w` | the orthogonal projection onto the tangent space, and the projection for the metric weighted by `w` |
 | `tyler_retract`<br>`tyler_retract_newton` | the Tyler map, by fixed-point iteration and by Newton steps |
 | `frame_gap`<br>`feasibility`<br>`coherence` | the frame gap $`\gamma(F)`$, both constraint violations, and the coherence $`\max_{i\ne j}\lvert\langle f_i,f_j\rangle\rvert`$ |
-| `random_untf`<br>`harmonic_untf`<br>`design_frame` | a random, a harmonic and a low-coherence frame on $`\mathcal M`$, given $`d`$ and $`N`$ |
+| `random_untf`<br>`harmonic_untf`<br>`design_frame` | a random, a harmonic and a low-coherence frame on $`ℳ`$, given $`d`$ and $`N`$ |
 | `penalty` | $`\lVert FF^\top-\alpha I_d\rVert_F^2+\sum_i(\lVert f_i\rVert^2-1)^2`$, the penalty of the penalty baseline |
 
 The projections and the Tyler maps return their result first, followed by a warm start and the iteration count.
@@ -289,10 +289,9 @@ bash scripts/reproduce.sh cifar100_lt --gpus 0,1
 | `word_embeddings` | 17 | GPU | word similarity, how far rare words move |
 | `cifar100_lt` | 15 | GPU | balanced heads on CIFAR-100-LT with a ResNet-32 |
 
-**Records.** Each run writes its arguments and its full training history to one JSON file. `results/raw/` holds the
-record of every finished run, among them every run listed outside `experiments/jobs/pilots/`. The job lists fix every
-argument of every run, so CPU runs repeat exactly; GPU runs can differ in the last digits because of nondeterministic
-kernels.
+**Records.** Each run writes its arguments and its full training history to one JSON file, and `results/raw/` holds
+the record of every finished run, among them every run listed outside `experiments/jobs/pilots/`. The job lists fix
+every argument of every run. CPU runs repeat exactly; on GPUs, nondeterministic kernels can change the last digits.
 
 ## Tests
 
@@ -300,10 +299,10 @@ kernels.
 python -m pytest tests -q
 ```
 
-The 23 tests check that random and harmonic frames lie on $`\mathcal M`$; that the projection is tangent, idempotent
-and orthogonal, and that the column-scaled direction still descends; that the Tyler map returns to $`\mathcal M`$,
+The 23 tests check that random and harmonic frames lie on $`ℳ`$; that the projection is tangent, idempotent
+and orthogonal, and that the column-scaled direction still descends; that the Tyler map returns to $`ℳ`$,
 agrees with the tangent step to first order, and gives the same point by Newton and by fixed-point steps; and that
-every optimizer keeps its iterates on $`\mathcal M`$ while POISE lowers the loss.
+every optimizer keeps its iterates on $`ℳ`$ while POISE lowers the loss.
 
 ## Repository Layout
 
