@@ -11,11 +11,12 @@
 [Method](#-method) · [Results](#-results) · [Installation](#-installation) · [Quick Start](#-quick-start) ·
 [Reproducing](#-reproducing-the-experiments) · [Tests](#-tests)
 
-<img src="assets/poise_overview.png" width="100%" alt="One iteration of POISE: a frame on the manifold, the tangent projection, the per-column scaling and the Tyler retraction, with the frame gap below">
+<img src="assets/poise_overview.png" width="100%" alt="One iteration of POISE on the unit-norm tight frames: the step in the tangent space, the Tyler map back to the set, and the four parts of an update: tangent projection, momentum transport, column scaling and the Newton–Tyler solve">
 
-<sub>One iteration of POISE. The gradient is projected onto the tangent space by one linear solve, every column is
-scaled by its own second moment, and Tyler's retraction returns the step to the set in three to five Newton steps.
-One number, the frame gap γ (bottom), controls all four steps.</sub>
+<sub>One iteration of POISE. Top: the step is taken in the tangent space at the current frame, and the Tyler map
+returns it to the set; while the frame gap γ is positive, this is a second-order retraction. Bottom: (a) the gradient
+is projected onto the tangent space by one linear solve, (b) the same projection carries the momentum over, (c) every
+column is divided by its own root mean square, and (d) three to five Newton steps compute the Tyler map.</sub>
 
 </div>
 
